@@ -38,10 +38,6 @@ class AdminDashboardController extends Controller
         $annulationInscriptionDemands = AnnulationInscription::all();
         // Retrieve all SuppressionNoteEtudiant demands
         $suppressionNoteEtudiantDemands = SuppressionNoteEtudiant::all();
-        // Retrieve all AnnulationInscription demands
-        $annulationInscriptionDemands = AnnulationInscription::all();
-        // Retrieve all SuppressionNoteEtudiant demands
-        $suppressionNoteEtudiantDemands = SuppressionNoteEtudiant::all();
         // Retrieve all InsertionResultatModule demands 
         $insertionResultatModuleDemands = ResulataModule::all();
         $verrouillageCompteApogeeDemands = VerrouillageCompteApogee::all();

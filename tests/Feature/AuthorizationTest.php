@@ -98,6 +98,20 @@ class AuthorizationTest extends TestCase
         $this->assertSame('Etudiant Test', $demand->fresh()->NomPrenomETD);
     }
 
+    public function test_admin_can_only_set_known_demand_statuses(): void
+    {
+        $demand = $this->demandOwnedBy(User::factory()->create());
+        $this->actingAs(User::factory()->create(['email' => 'karim.elalkaoui1@uit.ac.ma']));
+
+        $this->put(route('admin.calcul-notes.update-status', $demand->id), ['status' => 'n importe quoi'])
+            ->assertSessionHasErrors('status');
+        $this->assertSame('En attente', $demand->fresh()->statut);
+
+        $this->put(route('admin.calcul-notes.update-status', $demand->id), ['status' => 'Traité'])
+            ->assertSessionHas('success');
+        $this->assertSame('Traité', $demand->fresh()->statut);
+    }
+
     public function test_owner_and_admin_can_view_the_demand(): void
     {
         $owner = $this->actingAsApprovedUser();

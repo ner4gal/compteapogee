@@ -105,7 +105,8 @@ class DoctoratInscriptionController extends Controller
     public function updateStatus(Request $request, $id)
 {
     $demand = DoctoratInscription::findOrFail($id);
-    $demand->statut = $request->input('status');
+    $validated = $request->validate(['status' => 'required|in:En attente,Traité,Rejeté']);
+    $demand->statut = $validated['status'];
     $demand->save();
 
     return redirect()->back()->with('success', 'Statut mis à jour avec succès.');
