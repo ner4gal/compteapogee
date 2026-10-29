@@ -86,8 +86,13 @@
                         <label class="form-label">Nature de la demande</label>
                         <div class="form-check">
                             <input class="form-check-input" type="radio" name="nrtDM" id="nouvelleInscription" 
-                                   value="Nouvelle inscription" {{ $demande->nature_demande == 'Nouvelle inscription' ? 'checked' : '' }}>
+                                   value="Nouvelle inscription" {{ $demande->nature_demande == 'Nouvelle inscription' ? 'checked' : '' }} required>
                             <label class="form-check-label" for="nouvelleInscription">Nouvelle inscription</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="nrtDM" id="reinscription"
+                                   value="Réinscription" {{ $demande->nature_demande == 'Réinscription' ? 'checked' : '' }}>
+                            <label class="form-check-label" for="reinscription">Réinscription</label>
                         </div>
                         <div class="form-check">
                             <input class="form-check-input" type="radio" name="nrtDM" id="modificationInscription" 

@@ -53,7 +53,7 @@
                     @csrf
 
                     <div class="mb-3">
-                        <label class="form-label" for="etablissement">Etablissement</label>
+                        <label class="form-label" for="etbl">Etablissement</label>
                         <select class="form-select" name="etbl" id="etbl" required>
                             <option value="Faculté des Langues des Lettres et des Arts">Faculté des Langues des Lettres et
                                 des Arts</option>
@@ -105,13 +105,13 @@
                         <label class="form-label">Nature de la demande :</label><br>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio" name="nrtDM" id="nouvelleInscription"
-                                value="Nouvelle inscription">
+                                value="Nouvelle inscription" required>
                             <label class="form-check-label" for="nouvelleInscription">Nouvelle inscription</label>
                         </div>
                         <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="nrtDM" id="modificationInscription"
+                            <input class="form-check-input" type="radio" name="nrtDM" id="reinscription"
                                 value="Réinscription">
-                            <label class="form-check-label" for="Réinscription">Réinscription</label>
+                            <label class="form-check-label" for="reinscription">Réinscription</label>
                         </div>
                          <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio" name="nrtDM" id="modificationInscription"

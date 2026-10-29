@@ -54,8 +54,8 @@
                 <form id = "pdfForm" action="{{ route('generate.doc') }}" method="POST" onsubmit="showLoading()">
                     @csrf
                     <div class="mb-3">
-                        <label class="form-label" for="etablissement">Etablissement</label>
-                        <select class="form-select" name="etbl">
+                        <label class="form-label" for="etbl">Etablissement</label>
+                        <select class="form-select" name="etbl" id="etbl">
                             <option value="Faculté des Langues des Lettres et des Arts">Faculté des Langues des Lettres et
                                 des
                                 Arts</option>

@@ -53,7 +53,7 @@
                     @csrf
 
                     <div class="mb-3">
-                        <label class="form-label" for="etablissement">Etablissement</label>
+                        <label class="form-label" for="etbl">Etablissement</label>
                         <select class="form-select" name="etbl" id="etbl" required>
                             <option value="Faculté des Langues des Lettres et des Arts">Faculté des Langues des Lettres et des Arts</option>
                             <option value="Faculté des Sciences Humaines et Sociales">Faculté des Sciences Humaines et Sociales</option>

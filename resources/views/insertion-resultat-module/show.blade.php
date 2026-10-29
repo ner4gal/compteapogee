@@ -85,7 +85,7 @@
       <div class="mb-3">
         <label class="form-label">Nature de la demande</label><br>
         <div class="form-check form-check-inline">
-          <input class="form-check-input" type="radio" name="nrtDM" id="modificationNotes" value="Modification de notes" {{ old('nrtDM', $demand->nature_demande) == 'Modification de notes' ? 'checked' : '' }}>
+          <input class="form-check-input" type="radio" name="nrtDM" id="modificationNotes" value="Modification de notes" {{ old('nrtDM', $demand->nature_demande) == 'Modification de notes' ? 'checked' : '' }} required>
           <label class="form-check-label" for="modificationNotes">Modification de notes</label>
         </div>
         <div class="form-check form-check-inline">
