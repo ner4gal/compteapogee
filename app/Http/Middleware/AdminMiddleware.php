@@ -14,7 +14,7 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         // Check if the authenticated user exists and if their email matches the admin email.
-        if ($request->user() && $request->user()->email === 'karim.elalkaoui1@uit.ac.ma') {
+        if ($request->user()?->isAdmin()) {
             return $next($request);
         }
 

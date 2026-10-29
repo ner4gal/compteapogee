@@ -51,7 +51,7 @@ class AuthController extends Controller
             Auth::login($user);
 
             // Add an inline check for the admin
-            if (trim(strtolower($user->email)) === 'karim.elalkaoui1@uit.ac.ma') {
+            if ($user->isAdmin()) {
                 return redirect()->route('admindashboard');
             }
 

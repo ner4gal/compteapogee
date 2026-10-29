@@ -58,6 +58,7 @@ class InscriptionAnneeAnterieureController extends Controller
     public function showInscription($id)
     {
         $demande = InscAnneeAnterieure::findOrFail($id);
+        $this->authorizeOwner($demande);
     
     // Ensure students is always an array
     $students = is_string($demande->students) 
@@ -73,6 +74,7 @@ class InscriptionAnneeAnterieureController extends Controller
     public function update(Request $request, $id)
 {
     $record = InscAnneeAnterieure::findOrFail($id);
+    $this->authorizeOwner($record);
     
     // Update record first
     $record->update([

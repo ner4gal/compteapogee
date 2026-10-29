@@ -86,7 +86,7 @@ Route::middleware(['auth', CheckApogeeUser::class])->group(function () {
      Route::put('/inscription-annee-anterieure/{id}', [App\Http\Controllers\InscriptionAnneeAnterieureController::class, 'update'])
      ->name('inscription-annee-anterieure.update');
     Route::put('/admin/inscription-annee-anterieure/{id}/update-status', [App\Http\Controllers\InscriptionAnneeAnterieureController::class, 'updateStatus'])
-     ->name('admin.inscription-annee-anterieure.update-status');
+     ->name('admin.inscription-annee-anterieure.update-status')->middleware('admin');
     // Insertion Resultat Module
     Route::get('/insertion-resultat-module', function () {
         return view('insertion-resultat-module-form');
@@ -126,8 +126,8 @@ Route::middleware(['auth', CheckApogeeUser::class])->group(function () {
     Route::post('/demande-calcul-notes', [CalculNotesController::class, 'store'])->name('demande.calcul.store');
     Route::get('/demande-calcul-notes/{id}', [CalculNotesController::class, 'show'])->name('demande.calcul.show');
     Route::put('/calcul-notes/{id}', [CalculNotesController::class, 'update'])->name('demande.calcul.update');
-    Route::put('/admin/calcul-notes/{id}/update-status', [CalculNotesController::class, 'updateStatus'])->name('admin.calcul-notes.update-status');
-   Route::delete('/admin/calcul-notes/{id}', [CalculNotesController::class, 'destroy'])->name('admin.calcul-notes.destroy');
+    Route::put('/admin/calcul-notes/{id}/update-status', [CalculNotesController::class, 'updateStatus'])->name('admin.calcul-notes.update-status')->middleware('admin');
+   Route::delete('/admin/calcul-notes/{id}', [CalculNotesController::class, 'destroy'])->name('admin.calcul-notes.destroy')->middleware('admin');
 
 
     // Doctorat Inscription
@@ -136,9 +136,9 @@ Route::middleware(['auth', CheckApogeeUser::class])->group(function () {
         return view('doct_inscription_annee_anterieure');
     })->name('doctorat.inscription.show');
     Route::put('/admin/doctorat/{id}/update-status', [DoctoratInscriptionController::class, 'updateStatus'])
-    ->name('admin.doctorat.update-status');
+    ->name('admin.doctorat.update-status')->middleware('admin');
     Route::delete('/admin/doctorat/{id}', [DoctoratInscriptionController::class, 'destroy'])
-    ->name('admin.doctorat.destroy');
+    ->name('admin.doctorat.destroy')->middleware('admin');
 
     // Annulation Inscription
     Route::get('/demande-annulation-inscription-annee-anterieure', [AnnulationInscriptionAnneeAnterieureController::class, 'showForm'])->name('annulation.inscription.form');
@@ -157,7 +157,7 @@ Route::middleware(['auth', CheckApogeeUser::class])->group(function () {
     Route::prefix('suppression-note-etudiant')->group(function () {
         Route::get('/{id}', [SuppressionNoteEtudiantController::class, 'show'])->name('suppression.note.etudiant.show');
         Route::put('/{id}', [SuppressionNoteEtudiantController::class, 'update'])->name('suppression.note.etudiant.update');
-        Route::delete('/{id}', [SuppressionNoteEtudiantController::class, 'destroy'])->name('suppression.note.etudiant.destroy');
+        Route::delete('/{id}', [SuppressionNoteEtudiantController::class, 'destroy'])->name('suppression.note.etudiant.destroy')->middleware('admin');
     });
 
     // Verrouillage Compte APOGEE
@@ -165,14 +165,9 @@ Route::middleware(['auth', CheckApogeeUser::class])->group(function () {
     Route::post('/demande-verrouillage-compte-apogee', [VerrouillageCompteApogeeController::class, 'store'])->name('verrouillage.compte.apogee.store');
 
     // Admin Dashboard (special case)
-    Route::get('/admindashboard', function () {
-        $user = Auth::user();
-        if (trim(strtolower($user->email)) !== 'karim.elalkaoui1@uit.ac.ma') {
-            abort(403, 'Unauthorized access.');
-        }
-        return app()->make(AdminDashboardController::class)->index();
-    })->name('admindashboard');
-    Route::prefix('admin')->group(function () {
+    Route::get('/admindashboard', [AdminDashboardController::class, 'index'])
+        ->middleware('admin')->name('admindashboard');
+    Route::prefix('admin')->middleware('admin')->group(function () {
         Route::put('/users/{user}/update-status', [AdminDashboardController::class, 'updateStatus'])
              ->name('admin.update-status');
         Route::delete('/apogee-users/{id}', [ApogeeUserController::class, 'destroy'])->name('admin.apogee-users.destroy');

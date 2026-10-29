@@ -66,6 +66,7 @@ class ResultatEtudiantController extends Controller
    public function show($id)
 {
     $demande = ResultatEtudiant::findOrFail($id);
+    $this->authorizeOwner($demande);
     $etablissements = [
         'Faculté des Langues des Lettres et des Arts',
         'Faculté des Sciences Humaines et Sociales',
@@ -88,12 +89,10 @@ public function update(Request $request, $id)
 
     // Find the existing record
     $resultat = ResultatEtudiant::findOrFail($id);
+    $this->authorizeOwner($resultat);
 
     // Update the record without validation
     $resultat->update([
-        'user_id' => $user->id,
-        'user_email' => $user->email,
-        'user_name' => $user->name,
         'etablissement' => $request->etbl,
         'NomPrenom' => $request->NomPrenom,
         'NumApogee' => $request->NumApogee,

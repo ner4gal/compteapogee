@@ -64,10 +64,14 @@ class InsertionResultatModuleController extends Controller
     public function show($id)
 {
     $demand = ResulataModule::findOrFail($id);
+    $this->authorizeOwner($demand);
     return view('insertion-resultat-module.show', compact('demand'));
 }
 public function update(Request $request, $id)
 {
+    $demand = ResulataModule::findOrFail($id);
+    $this->authorizeOwner($demand);
+
     $validated = $request->validate([
         'etbl' => 'required',
         'dateDM' => 'required|date',
@@ -88,7 +92,6 @@ public function update(Request $request, $id)
         'students.*.note_corrigee' => 'required',
     ]);
 
-    $demand = ResulataModule::findOrFail($id);
 
     $demand->update([
         'etablissement' => $validated['etbl'],

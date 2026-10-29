@@ -65,10 +65,14 @@ class calculNotesController extends Controller
     public function show($id)
 {
     $demand = DemandeCalculNotesAnterieure::findOrFail($id);
+    $this->authorizeOwner($demand);
     return view('calcul-notes.show', compact('demand'));
 }
 public function update(Request $request, $id)
 {
+    $demand = DemandeCalculNotesAnterieure::findOrFail($id); // use your correct model
+    $this->authorizeOwner($demand);
+
     $request->validate([
         'etbl' => 'required',
         'dateDM' => 'required|date',
@@ -80,7 +84,6 @@ public function update(Request $request, $id)
         'semesters' => 'required|array|min:1',
     ]);
 
-    $demand = DemandeCalculNotesAnterieure::findOrFail($id); // use your correct model
 
     $demand->update([
         'etablissement' => $request->etbl,

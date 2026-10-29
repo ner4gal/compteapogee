@@ -61,6 +61,9 @@ class ApogeeUserController extends Controller
     }
     public function update(Request $request, $id)
 {
+    $user = ApogeeUser::findOrFail($id);
+    $this->authorizeOwner($user);
+
     $validated = $request->validate([
         'etablissement' => 'required|string|max:255',
         'nom_prenom' => 'required|string|max:255',
@@ -78,7 +81,6 @@ class ApogeeUserController extends Controller
         'responsable_apogee_access' => 'nullable|string|in:T,A',
     ]);
 
-    $user = ApogeeUser::findOrFail($id);
     $user->fill($validated);
     $user->save();
 
@@ -88,6 +90,7 @@ class ApogeeUserController extends Controller
 public function show($id)
 {
     $user = ApogeeUser::findOrFail($id);
+    $this->authorizeOwner($user);
     $apogeeUser = ApogeeUser::where('email', auth()->user()->email)->first();
 
     return view('apogee.show', compact('apogeeUser', 'user'));
@@ -296,10 +299,6 @@ public function generateDocument(Request $request)
 }
 public function destroy($id)
 {
-    if (auth()->user()->email !== 'karim.elalkaoui1@uit.ac.ma') {
-        abort(403, 'Non autorisé');
-    }
-
     $user = ApogeeUser::findOrFail($id);
     $user->delete();
 

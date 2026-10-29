@@ -16,6 +16,9 @@ class AnnulationInscriptionAnneeAnterieureController extends Controller
         return view('annulation-inscription-annee-anterieure');
     }
     public function edit(Request $request,$id){
+    $demand = AnnulationInscription::findOrFail($id);
+    $this->authorizeOwner($demand);
+
     // Validate the request
     $validatedData = $request->validate([
         'etbl'      => 'required',
@@ -31,7 +34,6 @@ class AnnulationInscriptionAnneeAnterieureController extends Controller
     ]);
 
     // Find and update the record
-    $demand = AnnulationInscription::findOrFail($id);
     $demand->update([
         'etablissement'     => $validatedData['etbl'],
         'date_demande'      => $validatedData['dateDM'],
@@ -53,6 +55,9 @@ class AnnulationInscriptionAnneeAnterieureController extends Controller
 
     }
     public function update(Request $request,$id){
+        $demand = AnnulationInscription::findOrFail($id);
+        $this->authorizeOwner($demand);
+
         // Validate the request
         $validatedData = $request->validate([
             'etbl'      => 'required',
@@ -68,7 +73,6 @@ class AnnulationInscriptionAnneeAnterieureController extends Controller
         ]);
     
         // Find and update the record
-        $demand = AnnulationInscription::findOrFail($id);
         $demand->update([
             'etablissement'     => $validatedData['etbl'],
             'date_demande'      => $validatedData['dateDM'],
@@ -137,6 +141,7 @@ class AnnulationInscriptionAnneeAnterieureController extends Controller
     public function show($id)
     {
         $demand = AnnulationInscription::findOrFail($id);
+        $this->authorizeOwner($demand);
         return view('annulation-inscription.show', compact('demand'));
     }
 }

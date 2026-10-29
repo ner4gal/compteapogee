@@ -76,12 +76,14 @@ class SuppressionNoteEtudiantController extends Controller
     public function show($id)
     {
         $demand = SuppressionNoteEtudiant::findOrFail($id);
+        $this->authorizeOwner($demand);
         return view('suppression-note-etudiant.show', compact('demand'));
     }
     public function update(Request $request, $id)
 {
     // Retrieve the existing demand or throw a 404 error if not found.
     $demand = \App\Models\SuppressionNoteEtudiant::findOrFail($id);
+    $this->authorizeOwner($demand);
 
     // Validate the request data (same rules as in store, if applicable)
     $validatedData = $request->validate([
