@@ -2,211 +2,64 @@
 
 @section('title', "Demande d'insertion ou modification d'un résultat des années antérieures (Par Module)")
 
+@section('page_header')
+    @include('partials.page-header')
+@endsection
+
+@php
+    $semestres = collect(range(1, 6))->map(fn ($i) => ['value' => (string) $i, 'title' => "Semestre $i"])->all();
+@endphp
+
 @section('content')
-<div class="bg-body-extra-light">
-    <div class="content content-full">
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb breadcrumb-alt bg-body-light px-4 py-2 rounded push">
-                <li class="breadcrumb-item">
-                    <a href="{{ route('home') }}">Accueil / Table de bord</a>
-                </li>
-                <li class="breadcrumb-item active" aria-current="page">
-                    <a href="{{ route('Demands') }}">Demands</a>
-                </li>
-                <li class="breadcrumb-item active" aria-current="page">Inscription Administrative</li>
-            </ol>
-        </nav>
-        <!-- END Breadcrumb -->
+    <div class="uit-container">
+        <form id="pdfForm" method="POST" action="{{ route('insertion.module.pdf') }}" novalidate data-uit-form>
+            @csrf
+            <x-form.required-note />
 
-        <!-- Quick Menu -->
-        <div class="row mb-4">
-            <div class="col-12 col-md-6 col-xl-6">
-                <a class="block block-rounded block-bordered block-link-shadow text-center" href="{{ route('home') }}">
-                    <div class="block-content">
-                        <p class="my-2">
-                            <i class="fa fa-compass fa-2x text-muted"></i>
-                        </p>
-                        <p class="fw-semibold">Accueil / Table de bord</p>
-                    </div>
-                </a>
-            </div>
-            <div class="col-12 col-md-6 col-xl-6">
-                <a class="block block-rounded block-bordered block-link-shadow text-center" href="{{ route('Demands') }}">
-                    <div class="block-content">
-                        <p class="my-2">
-                            <i class="fa fa-file-word fa-2x text-muted"></i>
-                        </p>
-                        <p class="fw-semibold">Les Demandes Administratives</p>
-                    </div>
-                </a>
-            </div>
-        </div>
-        <!-- END Quick Menu -->
-
-        <h2 class="text-center mb-4">Demande d'insertion ou modification d'un résultat des années antérieures (Par Module)</h2>
-        
-        <!-- Form for PDF generation -->
-        <div class="row">
-            <form id="pdfForm" method="POST" action="{{ route('insertion.module.pdf') }}">
-                @csrf
-
-                <!-- Etablissement as a select -->
-                <div class="mb-3">
-                    <label class="form-label">Etablissement</label>
-                    <select class="form-select" name="etbl" required>
-                        <option value="Faculté des Langues des Lettres et des Arts">Faculté des Langues des Lettres et des Arts</option>
-                        <option value="Faculté des Sciences Humaines et Sociales">Faculté des Sciences Humaines et Sociales</option>
-                        <option value="Faculté des Sciences">Faculté des Sciences</option>
-                        <option value="Faculté d'Economie et de Gestion">Faculté d'Economie et de Gestion</option>
-                        <option value="Faculté des Sciences Juridiques et Politiques">Faculté des Sciences Juridiques et Politiques</option>
-                        <option value="Ecole Nationale de Commerce et de Gestion">Ecole Nationale de Commerce et de Gestion</option>
-                        <option value="Ecole Nationale des Sciences Appliquées">Ecole Nationale des Sciences Appliquées</option>
-                        <option value="Ecole Supérieure de Technologie">Ecole Supérieure de Technologie</option>
-                        <option value="Ecole Nationale Supérieure de Chimie">Ecole Nationale Supérieure de Chimie</option>
-                        <option value="Ecole Supérieure d'Education et de Formation">Ecole Supérieure d'Education et de Formation</option>
-                        <option value="Institut des Métiers de Sport">Institut des Métiers de Sport</option>
-                    </select>
+            <x-form.section step="1" title="Établissement & demande" description="Qui fait la demande, de quel type et pour quelle année.">
+                <div class="row g-4">
+                    <x-form.etablissement />
+                    <x-form.date />
+                    <x-form.choices name="nrtDM" legend="Nature de la demande" :options="[
+                        ['id' => 'modificationNotes', 'value' => 'Modification de notes', 'title' => 'Modification de notes', 'help' => 'Corriger des notes déjà saisies dans APOGEE.'],
+                        ['id' => 'insertionNotes', 'value' => 'Insertion de notes', 'title' => 'Insertion de notes', 'help' => 'Saisir des notes absentes d\'APOGEE.'],
+                    ]" />
+                    <x-form.years name="AnneeCon" :from="2022" :to="2025" />
                 </div>
+            </x-form.section>
 
-                <div class="mb-3">
-                    <label class="form-label">Date de la demande</label>
-                    <input type="date" name="dateDM" class="form-control" required>
+            <x-form.section step="2" title="Module" description="Le module concerné et ses responsables.">
+                <div class="row g-4">
+                    <x-form.select name="typ" label="Cycle" :options="config('demandes.cycles')" placeholder="Choisir un cycle…" />
+                    <x-form.input name="flr" label="Filière" placeholder="Ex. : Sciences Mathématiques et Informatique"
+                        help="Intitulé de la filière tel qu'il apparaît dans APOGEE." />
+                    <x-form.input name="module" label="Nom du module" col="col-12" placeholder="Ex. : Analyse 1"
+                        help="Intitulé du module tel qu'il apparaît dans APOGEE." />
+                    <x-form.choices name="Semestre" legend="Semestre" compact :options="$semestres" />
+                    <x-form.input name="ResP" label="Responsable du module" placeholder="Ex. : Pr. Alaoui Ahmed" />
+                    <x-form.input name="Cordi" label="Coordinateur de la filière" placeholder="Ex. : Pr. Bennani Sara" />
                 </div>
+            </x-form.section>
 
-                <!-- Cycle as select -->
-                <div class="mb-3">
-                    <label class="form-label">Cycle</label>
-                    <select name="typ" id="typ" class="form-control" required>
-                        <option value="Licence">Licence</option>
-                        <option value="Master">Master</option>
-                        <option value="Lus">Lus</option>
-                        <option value="Mus">Mus</option>
-                        <option value="DUT">DUT</option>
-                        <option value="Classe préparatoire ENCG">Classe préparatoire ENCG</option>
-                        <option value="Classe préparatoire Cycle Ingénieur">Classe préparatoire Cycle Ingénieur</option>
-                        <option value="Cycle Ingénieur">Cycle Ingénieur</option>
-                        <option value="Diplome ENCG">Diplome ENCG</option>
-                    </select>
-                </div>
+            <x-form.section step="3" title="Étudiants" description="Un étudiant par ligne, avec la note actuelle et la note à enregistrer.">
+                <x-form.rows name="students" paste duplicate="apogee" :columns="[
+                    'apogee' => ['label' => 'N° Apogée', 'placeholder' => '20231456', 'inputmode' => 'numeric', 'example' => ['20231456', '20231789']],
+                    'name' => ['label' => 'Nom & Prénom', 'placeholder' => 'Nom et prénom', 'width' => '2fr', 'min' => '9rem', 'example' => ['Benali Youssef', 'El Amrani Salma']],
+                    'session' => ['label' => 'Session', 'placeholder' => 'Normale', 'min' => '6rem', 'example' => ['Normale', 'Rattrapage']],
+                    'note_initiale' => ['label' => 'Note initiale', 'placeholder' => '08,50', 'inputmode' => 'decimal', 'min' => '5.5rem', 'example' => ['08,50', '09,00']],
+                    'note_corrigee' => ['label' => 'Note corrigée', 'placeholder' => '12,00', 'inputmode' => 'decimal', 'min' => '5.5rem', 'example' => ['12,00', '10,00']],
+                ]" />
+            </x-form.section>
 
-                <!-- Filière -->
-                <div class="mb-3">
-                    <label class="form-label">Filière</label>
-                    <input type="text" name="flr" class="form-control" required>
-                </div>
+            <x-form.section step="4" title="Justification" description="Ce texte apparaît tel quel sur le document.">
+                <x-form.textarea name="raso" label="Raison du retard"
+                    placeholder="Ex. : Erreur de report des notes de la session normale, constatée après la clôture de la saisie."
+                    help="Expliquez pourquoi les notes n'ont pas été saisies ou corrigées dans les délais." />
+            </x-form.section>
 
-                <!-- Module Name -->
-                <div class="mb-3">
-                    <label class="form-label">Nom du Module</label>
-                    <input type="text" name="module" class="form-control" required>
-                </div>
-
-                <!-- Nature de la demande -->
-                <div class="mb-3">
-                        <label class="form-label">Nature de la demande :</label><br>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="nrtDM" id="modificationNotes"
-                                value="Modification de notes" required>
-                            <label class="form-check-label" for="modificationNotes">Modification de notes</label>
-                        </div>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="nrtDM" id="insertionNotes"
-                                value="Insertion de notes">
-                            <label class="form-check-label" for="insertionNotes">Insertion de notes</label>
-                        </div>
-                </div>
-
-                <!-- Semestre as radio buttons -->
-                <div class="mb-3">
-                    <label class="form-label">Semestre</label>
-                    <div>
-                        @for($i = 1; $i <= 6; $i++)
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="Semestre" id="semestre{{ $i }}" value="{{ $i }}" required>
-                            <label class="form-check-label" for="semestre{{ $i }}">Semestre {{ $i }}</label>
-                        </div>
-                        @endfor
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Responsable du Module</label>
-                    <input type="text" name="ResP" class="form-control" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Coordinateur de la Filière</label>
-                    <input type="text" name="Cordi" class="form-control" required>
-                </div>
-
-
-                <!-- Année universitaire concernée as select -->
-                <div class="mb-3">
-                    <label class="form-label">Année universitaire concernée</label>
-                    <select class="form-select" name="AnneeCon" required>
-                        @for($year = 2022; $year <= 2025; $year++)
-                            <option value="{{ $year }}-{{ $year+1 }}">{{ $year }}-{{ $year+1 }}</option>
-                        @endfor
-                    </select>
-                </div>
-
-                <h4 class="mt-4">Liste des Étudiants</h4>
-
-                <!-- Students Container -->
-                <div id="students-container" class="mb-3">
-                    <!-- Default Student Input -->
-                    <div class="student-row d-flex align-items-center gap-2">
-                        <input type="text" name="students[0][apogee]" class="form-control" placeholder="Numéro APOGEE" required>
-                        <input type="text" name="students[0][name]" class="form-control" placeholder="Nom & Prénom" required>
-                        <input type="text" name="students[0][session]" class="form-control" placeholder="Session" required>
-                        <input type="text" name="students[0][note_initiale]" class="form-control" placeholder="Note Initiale" required>
-                        <input type="text" name="students[0][note_corrigee]" class="form-control" placeholder="Note Corrigée" required>
-                        <button type="button" class="btn btn-danger remove-student-btn">❌</button>
-                    </div>
-                </div>
-
-                <!-- Button to Add More Students -->
-                <button type="button" id="add-student-btn" class="btn btn-success mb-3">+ Ajouter un étudiant</button>
-
-                <div class="mb-3">
-                    <label class="form-label">Raison du retard</label>
-                    <textarea name="raso" rows="4" class="form-control" required></textarea>
-                </div>
-
-                <button type="button" id="generatePdfBtn" class="btn btn-primary w-100">Générer le PDF</button>
-            </form>
-        </div>
-        <!-- END Quick Stats -->
+            <x-form.actionbar />
+        </form>
     </div>
-</div>
 
-<x-pdf-preview-modal filename="demande_resultat_module_{{ now()->format('Y-m-d') }}.pdf" />
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    // Logic for adding new student rows
-    let studentIndex = 1;
-    document.getElementById("add-student-btn").addEventListener("click", function () {
-        let container = document.getElementById("students-container");
-        let newStudentRow = document.createElement("div");
-        newStudentRow.classList.add("student-row", "d-flex", "align-items-center", "gap-2", "mt-2");
-        newStudentRow.innerHTML = `
-            <input type="text" name="students[${studentIndex}][apogee]" class="form-control" placeholder="Numéro APOGEE" required>
-            <input type="text" name="students[${studentIndex}][name]" class="form-control" placeholder="Nom & Prénom" required>
-            <input type="text" name="students[${studentIndex}][session]" class="form-control" placeholder="Session" required>
-            <input type="text" name="students[${studentIndex}][note_initiale]" class="form-control" placeholder="Note Initiale" required>
-            <input type="text" name="students[${studentIndex}][note_corrigee]" class="form-control" placeholder="Note Corrigée" required>
-            <button type="button" class="btn btn-danger remove-student-btn">❌</button>
-        `;
-        container.appendChild(newStudentRow);
-        newStudentRow.querySelector(".remove-student-btn").addEventListener("click", function () {
-            newStudentRow.remove();
-        });
-        studentIndex++;
-    });
-
-});
-</script>
-
+    <x-pdf-preview-modal filename="demande_resultat_module_{{ now()->format('Y-m-d') }}.pdf" />
 @endsection
