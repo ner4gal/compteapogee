@@ -129,6 +129,9 @@ return [
         'Approuvé' => ['label' => 'Traité', 'tone' => 'success', 'icon' => 'fa-circle-check'],
         'Rejeté' => ['label' => 'Refusé', 'tone' => 'danger', 'icon' => 'fa-circle-xmark'],
         'Refusé' => ['label' => 'Refusé', 'tone' => 'danger', 'icon' => 'fa-circle-xmark'],
+        // APOGEE account access (profile)
+        'Accès accordé' => ['label' => 'Accès accordé', 'tone' => 'success', 'icon' => 'fa-circle-check'],
+        'Accès refusé' => ['label' => 'Accès refusé', 'tone' => 'danger', 'icon' => 'fa-circle-xmark'],
     ],
 
     // Shown in a toast after the user downloads a generated PDF.
