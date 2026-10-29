@@ -1,343 +1,136 @@
 @extends('layouts.app')
 
-@section('title', 'Accueil - Portail des Demandes Administratives')
+@section('title', "Demande d'ouverture ou de modification d'un compte APOGEE")
 
+@section('page_header')
+    @include('partials.page-header')
+@endsection
 
-
+@php
+    $centresGestion = [
+        'GLA' => 'Cent Gestion Lic fac Langue, litt,art / GLA', 'FCC' => 'Centre Gestion FC ENCG / FCC',
+        'MGA' => 'Centre Gestion Master F Lang Lettre Arts / MGA', 'MGL' => 'Centre Gestion Master F Sc Hum Sociale / MGL',
+        'CGC' => 'Centre Géstion ENCG / CGC', 'CGA' => 'Centre de Gestion ENSA Kenitra / CGA', 'GST' => 'Centre de Gestion EST Kenitra / GST',
+        'ECG' => 'Centre de Gestion Ecole Nat Sup Chimie K / ECG', 'CFC' => 'Centre de Gestion formation Continu F.Sc / CFC',
+        'MGJ' => 'Centre de GestionMaster F Sc JuridiquesP / MGJ', 'CGK' => 'Centre de Géstion Central de Kénitra / CGK',
+        'CDD' => 'Centre de gestion CED Droit, Eco Gestion / CDD', 'CDS' => 'Centre de gestion CED Science / CDS',
+        'CGE' => 'Centre de gestion Ecole Sup Edu Form Ken / CGE', 'CDN' => 'Centre de gestion doctorat ENCG / CDN',
+        'CDF' => 'Centre de gestion doctorat ESEF / CDF', 'CDA' => 'Centre de gestion doctorat LANG / CDA',
+        'CGL' => 'Centre de géstion Fac. Sc Hum Sociales / CGL', 'MGD' => 'Centre de géstion Mast F.Sc.Eco.Ges / MGD',
+        'CGS' => 'Centre de géstion de la fac des Sciences / CGS', 'CMS' => 'Centre de géstion des Métiers de Sport / CMS',
+        'CGD' => 'Centre de géstion fac.Sc.Eco.Ges / CGD', 'CGJ' => 'Centre gestion FacSc Juridique Politique / CGJ',
+        'CDE' => 'Centre étude doctorale ENSA / CDE', 'CDL' => 'Centre de gestion CED Lettres et sc.Huma / CDL',
+    ];
+    $centresTraitement = [
+        'CTL' => 'CT ScHumS / CTL', 'CTK' => 'CT DOC ENCG / CTK', 'CTG' => 'CTGéstion / CTG', 'NDD' => 'CTN Doc FD / NDD',
+        'NDL' => 'CTN Doc Lt / NDL', 'NDS' => 'CTN Doc Sc / NDS', 'TDE' => 'CTN DocESE / TDE', 'TDL' => 'CTN DocLan / TDL',
+        'NDR' => 'CTN Droit / NDR', 'NSE' => 'CTN ESEFK / NSE', 'NST' => 'CTN EST K / NST', 'NFC' => 'CTN FC ENC / NFC',
+        'NFS' => 'CTN FC Sci / NFS', 'TSP' => 'CTN IMSpor / TSP', 'CTH' => 'CTN Lang / CTH', 'TLA' => 'CTN LicLan / TLA',
+        'NMH' => 'CTN M Lang / NMH', 'NML' => 'CTN M Lett / NML', 'MDR' => 'CTN MS Dro / MDR', 'MTD' => 'CTN Mas FD / MTD',
+        'TMA' => 'CTN MasLan / TMA', 'CTN' => 'CTN Univ / CTN', 'CTC' => 'CTN_ENCG / CTC', 'CTA' => 'CTN_ENSA / CTA',
+        'CEC' => 'CTN_ENSC / CEC', 'CTS' => 'CTSciences / CTS', 'CTE' => 'CT_NSA_DOC / CTE',
+    ];
+    $centresInscription = [
+        'MPD' => 'Centre Inscrip pédag Mast FSJES / MPD', 'PMS' => 'Centre Inscrip pédagog Mét Sport / PMS',
+        'PFC' => 'Centre Inscript pédag ForConti ENCG / PFC', 'PFS' => 'Centre Inscript pédag ForConti Fac. Scien / PFS',
+        'PLJ' => 'Centre Inscript pédag Lic Jurd / PLJ', 'PLA' => 'Centre Inscript pédag Lic fac lang art / PLA',
+        'PMA' => 'Centre Inscript pédag Mas LLA / PMA', 'PML' => 'Centre Inscript pédag Mast F SHS / PML',
+        'PMJ' => 'Centre Inscript pédag Mast Jurd / PMJ', 'PDF' => 'Centre Inscription pédagogique Droit Fra / PDF',
+        'CPC' => 'Centre Inscription pédagogique ENCG / CPC', 'CPA' => 'Centre Inscription pédagogique ENSAK / CPA',
+        'PET' => 'Centre Inscription pédagogique EST / PET', 'CPL' => 'Centre Inscription pédagogique Fac. SHS / CPL',
+        'CPD' => 'Centre Inscription pédagogique Fac.SJE / CPD', 'CP' => 'Centre Inscription pédagogique Fac. Scien / CP',
+        'CPK' => 'Centre Inscription pédagogique Kénitra / CPK', 'PEC' => 'Centre inscrip pédag Ecole Nat Sup Chimi / PEC',
+        'PEE' => 'Centre inscrip pédag Ecole Sup Edu Form / PEE',
+    ];
+    $centresIncompatibilite = [
+        'CIE_FLLA' => "Centre d'Incompatibilié FLLA / CIE_FLLA", 'CIE_ENCG' => "Centre d'Incompatibilié d'Epreuves ENCG / CIE_ENCG",
+        'CIE_ENSC' => "Centre d'Incompatibilié d'Epreuves ENSC / CIE_ENSC", 'CIE_ESFE' => "Centre d'Incompatibilié d'Epreuves ESEF / CIE_ESFE",
+        'CIE_ESTK' => "Centre d'Incompatibilié d'Epreuves ESTK / CIE_ESTK", 'CIE_SCIENC' => "Centre d'Incompatibilié d'Epreuves Scien / CIE_SCIENC",
+        'CIE_DROIT' => "Centre d'incompatibilité Fac Sciences Ju / CIE_DROIT", 'CIE_ENSA' => "Centre d'incompatibilité d'Epreuves ENSA / CIE_ENSA",
+        'CIE_ECONOM' => "Centre d'incompatibilité d'Epreuves Econ / CIE_ECONOM", 'CIE_LETTRE' => "Centre d'incompatibilité d'Epreuves Lett / CIE_LETTRE",
+    ];
+    // p1…p8 are separate checkboxes (value "✅"), p8 is "Thèses HDR" as in the backend and the PDF.
+    $privileges = [
+        'p1' => 'Inscription Administrative', 'p2' => 'Inscription Pédagogique', 'p3' => 'Résultat',
+        'p4' => 'Structure des enseignements', 'p5' => 'Dossier Étudiant', 'p6' => 'Modalités de contrôle des connaissances',
+        'p7' => 'Épreuves', 'p8' => 'Thèses HDR',
+    ];
+    $multiHelp = 'Tapez pour rechercher ; plusieurs choix possibles.';
+@endphp
 
 @section('content')
-    <!-- Page Content -->
-    <div class="bg-body-extra-light">
-        <div class="content content-full">
-            <!-- Breadcrumb -->
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-alt bg-body-light px-4 py-2 rounded push">
-                    <li class="breadcrumb-item">
-                        <a href="{{ route('home') }}">Accueil / Table de bord</a>
-                    </li>
-                    <li class="breadcrumb-item active" aria-current="page"><a href="{{ route('Demands') }}">Demands</a></li>
-                    <li class="breadcrumb-item active" aria-current="page"> Compte APOGEE </li>
-                </ol>
-            </nav>
-            <!-- END Breadcrumb -->
+    <div class="uit-container">
+        <form id="pdfForm" action="{{ route('generate.doc') }}" method="POST" novalidate data-uit-form>
+            @csrf
+            <x-form.required-note />
 
-            <!-- Quick Menu -->
-            <div class="row">
-                <div class="col-12 col-md-6 col-xl-6">
-                    <a class="block block-rounded block-bordered block-link-shadow text-center" href="{{ route('home') }}">
-                        <div class="block-content">
-                            <p class="my-2">
-                                <i class="fa fa-compass fa-2x text-muted"></i>
-                            </p>
-                            <p class="fw-semibold">Accueil / Table de bord</p>
-                        </div>
-                    </a>
+            <x-form.section step="1" title="Demande" description="Établissement et type de demande.">
+                <div class="row g-4">
+                    <x-form.select name="etbl" label="Établissement" :options="config('demandes.etablissements')" col="col-md-8"
+                        searchable remember="etablissement" placeholder="Rechercher un établissement…" />
+                    <x-form.date />
+                    <x-form.choices name="demNTR" legend="Nature de la demande" :options="[
+                        ['id' => 'demCreation', 'value' => 'Création', 'title' => 'Création d\'un compte', 'help' => 'Premier accès à APOGEE.'],
+                        ['id' => 'demModification', 'value' => 'Modification', 'title' => 'Modification d\'un compte', 'help' => 'Changer les centres ou les privilèges.'],
+                    ]" />
                 </div>
-                <div class="col-12 col-md-6 col-xl-6">
-                    <a class="block block-rounded block-bordered block-link-shadow text-center"
-                        href="{{ route('Demands') }}">
-                        <div class="block-content">
-                            <p class="my-2">
-                                <i class="fa fa-file-word fa-2x text-muted"></i>
-                            </p>
-                            <p class="fw-semibold">Les Demandes Administratives</p>
-                        </div>
-                    </a>
+            </x-form.section>
+
+            <x-form.section step="2" title="Demandeur" description="La personne qui utilisera le compte.">
+                <div class="row g-4">
+                    <x-form.input name="nomPrenomUser" label="Nom et prénom du demandeur" placeholder="Ex. : Benali Youssef" />
+                    <x-form.input name="fonction" label="Fonction" placeholder="Ex. : Gestionnaire de scolarité" />
+                    <x-form.input name="userName" label="Nom d'utilisateur APOGEE" placeholder="Ex. : y.benali"
+                        help="Identifiant souhaité (création) ou actuel (modification)." />
+                    <x-form.input name="tele" type="tel" label="Téléphone" placeholder="Ex. : 06 12 34 56 78" inputmode="tel" />
+                    <x-form.input name="mac" label="Adresse MAC de l'ordinateur" placeholder="Ex. : 00-1A-2B-3C-4D-5E"
+                        help="Sous Windows : tapez « getmac » dans l'invite de commandes (colonne Adresse physique)." />
                 </div>
-            </div>
-            <!-- END Quick Menu -->
-            <!-- END Quick Menu -->
-            <h2 class="text-center mb-4">Demande d'ouverture ou de modification d'un compte APOGEE</h2>
+            </x-form.section>
 
-            <!-- Quick Stats -->
-            <div class="row">
-                <form id = "pdfForm" action="{{ route('generate.doc') }}" method="POST" onsubmit="showLoading()">
-                    @csrf
-                    <div class="mb-3">
-                        <label class="form-label" for="etbl">Etablissement</label>
-                        <select class="form-select" name="etbl" id="etbl">
-                            <option value="Faculté des Langues des Lettres et des Arts">Faculté des Langues des Lettres et
-                                des
-                                Arts</option>
-                            <option value="Faculté des Sciences Humaines et Sociales">Faculté des Sciences Humaines et
-                                Sociales</option>
-                            <option value="Faculté des Sciences">Faculté des Sciences</option>
-                            <option value="Faculté d'Economie et de Gestion">Faculté d'Economie et de Gestion</option>
-                            <option value="Faculté des Sciences Juridiques et Politiques">Faculté des Sciences Juridiques et
-                                Politiques</option>
-                            <option value="Ecole Nationale de Commerce et de Gestion">Ecole Nationale de Commerce et de
-                                Gestion</option>
-                            <option value="Ecole Nationale des Sciences Appliquées">Ecole Nationale des Sciences Appliquées
-                            </option>
-                            <option value="Ecole Supérieure de Technologie">Ecole Supérieure de Technologie</option>
-                            <option value="Ecole Nationale Supérieure de Chimie">Ecole Nationale Supérieure de Chimie
-                            </option>
-                            <option value="Ecole Supérieure d'Education et de Formation">Ecole Supérieure d'Education et de
-                                Formation</option>
-                            <option value="Institut des Métiers de Sport">Institut des Métiers de Sport</option>
-                        </select>
-                    </div>
+            <x-form.section step="3" title="Centres" description="Les centres APOGEE auxquels le compte doit avoir accès.">
+                <div class="row g-4">
+                    <x-form.select name="centre_gestion[]" id="centre_gestion" label="Centres de gestion" :options="$centresGestion"
+                        multiple searchable :required="false" placeholder="Choisir un ou plusieurs centres…" :help="$multiHelp" />
+                    <x-form.select name="centre_traitement[]" id="centre_traitement" label="Centres de traitement" :options="$centresTraitement"
+                        multiple searchable :required="false" placeholder="Choisir un ou plusieurs centres…" :help="$multiHelp" />
+                    <x-form.select name="centre_inscription_pedagogique[]" id="centre_inscription_pedagogique" label="Centres d'inscription pédagogique"
+                        :options="$centresInscription" multiple searchable :required="false" placeholder="Choisir un ou plusieurs centres…" :help="$multiHelp" />
+                    <x-form.select name="centre_incompatibilite[]" id="centre_incompatibilite" label="Centres d'incompatibilité"
+                        :options="$centresIncompatibilite" multiple searchable :required="false" placeholder="Choisir un ou plusieurs centres…" :help="$multiHelp" />
+                </div>
+            </x-form.section>
 
-                    <div class="mb-3">
-                        <label class="form-label">Date de la demande</label>
-                        <input type="date" name="dateDM" class="form-control" required>
+            <x-form.section step="4" title="Privilèges" description="Les fonctionnalités APOGEE autorisées pour ce compte.">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <fieldset class="uit-fieldset">
+                            <legend class="form-label">Privilèges du compte</legend>
+                            <div class="uit-options uit-options-compact">
+                                @foreach ($privileges as $key => $label)
+                                    <div class="uit-option">
+                                        <input type="checkbox" name="{{ $key }}" id="{{ $key }}" value="✅">
+                                        <label for="{{ $key }}">
+                                            <span class="uit-option-radio is-checkbox" aria-hidden="true"></span>
+                                            <span class="uit-option-title">{{ $label }}</span>
+                                        </label>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </fieldset>
                     </div>
+                    <x-form.choices name="p9" legend="Avancement de délibération (responsable APOGEE)" compact value=""
+                        help="Fonctionnalités réservées au responsable APOGEE (ouverture et fermeture de la session)." :options="[
+                            ['id' => 'radioNone', 'value' => '', 'title' => 'Aucun'],
+                            ['id' => 'radioT', 'value' => 'T', 'title' => 'T'],
+                            ['id' => 'radioA', 'value' => 'A', 'title' => 'A'],
+                        ]" />
+                </div>
+            </x-form.section>
 
-                    <div class="mb-3">
-                        <label class="form-label">Nature de la demande</label>
-                        <input type="text" name="demNTR" class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Nom et Prénom du demandeur</label>
-                        <input type="text" name="nomPrenomUser" class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Nom d’utilisateur APOGEE</label>
-                        <input type="text" name="userName" class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Fonction</label>
-                        <input type="text" name="fonction" class="form-control" required>
-                    </div>
-
-                    <h4 class="mt-4">Centres</h4>
-
-                    <div class="mb-3">
-                        <label class="form-label">Centre de Gestion</label>
-                        <select class="selectcls" name="centre_gestion[]" multiple="multiple" style="width: 100%">
-                            <option value="GLA">Cent Gestion Lic fac Langue, litt,art / GLA</option>
-                            <option value="FCC">Centre Gestion FC ENCG / FCC</option>
-                            <option value="MGA">Centre Gestion Master F Lang Lettre Arts / MGA</option>
-                            <option value="MGL">Centre Gestion Master F Sc Hum Sociale / MGL</option>
-                            <option value="CGC">Centre Géstion ENCG / CGC</option>
-                            <option value="CGA">Centre de Gestion ENSA Kenitra / CGA</option>
-                            <option value="GST">Centre de Gestion EST Kenitra / GST</option>
-                            <option value="ECG">Centre de Gestion Ecole Nat Sup Chimie K / ECG</option>
-                            <option value="CFC">Centre de Gestion formation Continu F.Sc / CFC</option>
-                            <option value="MGJ">Centre de GestionMaster F Sc JuridiquesP / MGJ</option>
-                            <option value="CGK">Centre de Géstion Central de Kénitra / CGK</option>
-                            <option value="CDD">Centre de gestion CED Droit, Eco Gestion / CDD</option>
-                            <option value="CDS">Centre de gestion CED Science / CDS</option>
-                            <option value="CGE">Centre de gestion Ecole Sup Edu Form Ken / CGE</option>
-                            <option value="CDN">Centre de gestion doctorat ENCG / CDN</option>
-                            <option value="CDF">Centre de gestion doctorat ESEF / CDF</option>
-                            <option value="CDA">Centre de gestion doctorat LANG / CDA</option>
-                            <option value="CGL">Centre de géstion Fac. Sc Hum Sociales / CGL</option>
-                            <option value="MGD">Centre de géstion Mast F.Sc.Eco.Ges / MGD</option>
-                            <option value="CGS">Centre de géstion de la fac des Sciences / CGS</option>
-                            <option value="CMS">Centre de géstion des Métiers de Sport / CMS</option>
-                            <option value="CGD">Centre de géstion fac.Sc.Eco.Ges / CGD</option>
-                            <option value="CGJ">Centre gestion FacSc Juridique Politique / CGJ</option>
-                            <option value="CDE">Centre étude doctorale ENSA / CDE</option>
-                            <option value="CDL">Centre de gestion CED Lettres et sc.Huma / CDL</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Centre Traitement</label>
-                        <select class="selectcls" name="centre_traitement[]" multiple="multiple" style="width: 100%">
-                            <option value="CTL">CT ScHumS / CTL</option>
-                            <option value="CTK">CT DOC ENCG / CTK</option>
-                            <option value="CTG">CTGéstion / CTG</option>
-                            <option value="NDD">CTN Doc FD / NDD</option>
-                            <option value="NDL">CTN Doc Lt / NDL</option>
-                            <option value="NDS">CTN Doc Sc / NDS</option>
-                            <option value="TDE">CTN DocESE / TDE</option>
-                            <option value="TDL">CTN DocLan / TDL</option>
-                            <option value="NDR">CTN Droit / NDR</option>
-                            <option value="NSE">CTN ESEFK / NSE</option>
-                            <option value="NST">CTN EST K / NST</option>
-                            <option value="NFC">CTN FC ENC / NFC</option>
-                            <option value="NFS">CTN FC Sci / NFS</option>
-                            <option value="TSP">CTN IMSpor / TSP</option>
-                            <option value="CTH">CTN Lang / CTH</option>
-                            <option value="TLA">CTN LicLan / TLA</option>
-                            <option value="NMH">CTN M Lang / NMH</option>
-                            <option value="NML">CTN M Lett / NML</option>
-                            <option value="MDR">CTN MS Dro / MDR</option>
-                            <option value="MTD">CTN Mas FD / MTD</option>
-                            <option value="TMA">CTN MasLan / TMA</option>
-                            <option value="CTN">CTN Univ / CTN</option>
-                            <option value="CTC">CTN_ENCG / CTC</option>
-                            <option value="CTA">CTN_ENSA / CTA</option>
-                            <option value="CEC">CTN_ENSC / CEC</option>
-                            <option value="CTS">CTSciences / CTS</option>
-                            <option value="CTE">CT_NSA_DOC / CTE</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Centre d'inscription pédagogique</label>
-                        <select class="selectcls" name="centre_inscription_pedagogique[]" multiple="multiple"
-                            style="width: 100%">
-                            <option value="MPD">Centre Inscrip pédag Mast FSJES / MPD</option>
-                            <option value="PMS">Centre Inscrip pédagog Mét Sport / PMS</option>
-                            <option value="PFC">Centre Inscript pédag ForConti ENCG / PFC</option>
-                            <option value="PFS">Centre Inscript pédag ForConti Fac. Scien / PFS</option>
-                            <option value="PLJ">Centre Inscript pédag Lic Jurd / PLJ</option>
-                            <option value="PLA">Centre Inscript pédag Lic fac lang art / PLA</option>
-                            <option value="PMA">Centre Inscript pédag Mas LLA / PMA</option>
-                            <option value="PML">Centre Inscript pédag Mast F SHS / PML</option>
-                            <option value="PMJ">Centre Inscript pédag Mast Jurd / PMJ</option>
-                            <option value="PDF">Centre Inscription pédagogique Droit Fra / PDF</option>
-                            <option value="CPC">Centre Inscription pédagogique ENCG / CPC</option>
-                            <option value="CPA">Centre Inscription pédagogique ENSAK / CPA</option>
-                            <option value="PET">Centre Inscription pédagogique EST / PET</option>
-                            <option value="CPL">Centre Inscription pédagogique Fac. SHS / CPL</option>
-                            <option value="CPD">Centre Inscription pédagogique Fac.SJE / CPD</option>
-                            <option value="CP">Centre Inscription pédagogique Fac. Scien / CP</option>
-                            <option value="CPK">Centre Inscription pédagogique Kénitra / CPK</option>
-                            <option value="PEC">Centre inscrip pédag Ecole Nat Sup Chimi / PEC</option>
-                            <option value="PEE">Centre inscrip pédag Ecole Sup Edu Form / PEE</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Centre d'Incompatibilité</label>
-                        <select class="selectcls" name="centre_incompatibilite[]" multiple="multiple" style="width: 100%">
-                            <option value="CIE_FLLA">Centre d'Incompatibilié FLLA / CIE_FLLA</option>
-                            <option value="CIE_ENCG">Centre d'Incompatibilié d'Epreuves ENCG / CIE_ENCG</option>
-                            <option value="CIE_ENSC">Centre d'Incompatibilié d'Epreuves ENSC / CIE_ENSC</option>
-                            <option value="CIE_ESFE">Centre d'Incompatibilié d'Epreuves ESEF / CIE_ESFE</option>
-                            <option value="CIE_ESTK">Centre d'Incompatibilié d'Epreuves ESTK / CIE_ESTK</option>
-                            <option value="CIE_SCIENC">Centre d'Incompatibilié d'Epreuves Scien / CIE_SCIENC</option>
-                            <option value="CIE_DROIT">Centre d'incompatibilité Fac Sciences Ju / CIE_DROIT</option>
-                            <option value="CIE_ENSA">Centre d'incompatibilité d'Epreuves ENSA / CIE_ENSA</option>
-                            <option value="CIE_ECONOM">Centre d'incompatibilité d'Epreuves Econ / CIE_ECONOM</option>
-                            <option value="CIE_LETTRE">Centre d'incompatibilité d'Epreuves Lett / CIE_LETTRE</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Téléphone</label>
-                        <input type="text" name="tele" class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Adresse MAC de l'ordinateur</label>
-                        <input type="text" name="mac" class="form-control" required>
-                    </div>
-
-                    <h4 class="mt-4">Privilèges du Compte Utilisateur d’APOGEE</h4>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="p1" value="✅">
-                        <label class="form-check-label">Inscription Administrative</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="p2" value="✅">
-                        <label class="form-check-label">Inscription Pédagogique</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="p3" value="✅">
-                        <label class="form-check-label">Résultat</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="p4" value="✅">
-                        <label class="form-check-label">Structure des enseignements</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="p5" value="✅">
-                        <label class="form-check-label">Dossier Étudiant</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="p6" value="✅">
-                        <label class="form-check-label">Modalités de contrôle des connaissances</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="p7" value="✅">
-                        <label class="form-check-label">Épreuves</label>
-                    </div>
-
-                    <h4 class="mt-4">Accès aux fonctionnalités réservées au responsable APOGÉE (Ouverture et Fermeture de la
-                        session </h4>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="p8" value="✅">
-                        <label class="form-check-label">T </label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="p9" value="✅">
-                        <label class="form-check-label">A</label>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100 mt-3">Générer le PDF</button>
-                </form>
-            </div>
-            <!-- END Quick Stats -->
-        </div>
-    </div>
-    <!-- END Page Content -->
-    <!-- Modal Popup -->
-    <div class="modal fade" id="pdfModal" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content text-center p-4">
-                <h5 class="modal-title mb-3" id="pdfModalLabel">Génération du PDF</h5>
-                <p id="countdownText">Votre PDF sera prêt dans <strong><span id="counter">7</span></strong> secondes...</p>
-            </div>
-        </div>
+            <x-form.actionbar />
+        </form>
     </div>
 
-    <script>
-  // Store the original countdown HTML so it can be reset on each call.
-  const originalCountdownHTML = 'Votre PDF sera prêt dans <strong id="counter">7</strong> secondes...';
-
-  function showLoading() {
-    // Get the modal element and show the modal.
-    const modalElement = document.getElementById('pdfModal');
-    const modal = new bootstrap.Modal(modalElement);
-    modal.show();
-
-    // Reset the countdown text to its original HTML.
-    const countdownText = document.getElementById('countdownText');
-    countdownText.innerHTML = originalCountdownHTML;
-
-    // Re-query the counter element now that the content has been reset.
-    const counterSpan = document.getElementById('counter');
-
-    let count = 7;
-    counterSpan.textContent = count; // Ensure it starts at 7.
-
-    const interval = setInterval(() => {
-      count--;
-      counterSpan.textContent = count;
-
-      if (count <= 0) {
-        clearInterval(interval);
-
-        // Show success icon and message.
-        countdownText.innerHTML = `
-          <div class="text-success mb-2">
-            <i class="fa fa-check-circle fa-2x"></i>
-          </div>
-          <p><strong>Votre PDF est prêt !</strong></p>
-        `;
-
-        // Auto-close after 3 seconds.
-        setTimeout(() => {
-          modal.hide();
-          pdfForm.reset();
-        }, 3000);
-        pdfForm.reset();
-      }
-    }, 1000);
-  }
-
-  $(document).ready(function () {
-    // Initialize Select2 with any options you need.
-    $('.selectcls').select2({
-      placeholder: "Select options",
-      allowClear: true,
-      width: 'resolve' // This helps with theme conflicts.
-    });
-
-    // If theme JS is trying to modify selects after page load, you might need:
-    $(document).on('theme-js-loaded', function () { // hypothetical event
-      $('.selectcls').select2('destroy').select2();
-    });
-  });
-</script>
-
-
-
+    <x-pdf-preview-modal filename="demande_compte_apogee_{{ now()->format('Y-m-d') }}.pdf" />
 @endsection
