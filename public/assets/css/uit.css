@@ -337,6 +337,8 @@ a:hover { color: var(--uit-primary-hover); }
 }
 .uit-options-compact { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--uit-space-2); }
 .uit-options-compact .uit-option label { padding: var(--uit-space-2) var(--uit-space-3); align-items: center; }
+.uit-options-wide { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.uit-option-title { overflow-wrap: anywhere; }
 .uit-option input:checked + label .uit-option-radio:not(.is-checkbox) {
     border-color: var(--uit-primary);
     background: radial-gradient(circle, var(--uit-primary) 0 40%, var(--uit-white) 45%);

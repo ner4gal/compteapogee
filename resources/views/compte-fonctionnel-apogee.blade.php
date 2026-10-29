@@ -106,7 +106,7 @@
                     <div class="col-12">
                         <fieldset class="uit-fieldset">
                             <legend class="form-label">Privilèges du compte</legend>
-                            <div class="uit-options uit-options-compact">
+                            <div class="uit-options uit-options-compact uit-options-wide">
                                 @foreach ($privileges as $key => $label)
                                     <div class="uit-option">
                                         <input type="checkbox" name="{{ $key }}" id="{{ $key }}" value="✅">
