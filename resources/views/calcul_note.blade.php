@@ -141,115 +141,16 @@
   </div>
 </div>
 
-<!-- PDF Preview Modal -->
-<div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-labelledby="pdfPreviewModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="pdfPreviewModalLabel">Aperçu du PDF</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body text-center">
-        <div id="pdfLoading" class="d-flex justify-content-center align-items-center" style="height: 300px;">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Chargement...</span>
-          </div>
-          <p class="ms-3">Génération du PDF en cours...</p>
-        </div>
-        <iframe id="pdfPreviewFrame" class="d-none" style="width: 100%; height: 600px; border: none;" title="Aperçu du PDF"></iframe>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-        <a id="downloadPdfBtn" class="btn btn-primary" href="#" download="demande_calcul_notes_{{ date('Y-m-d') }}.pdf">
-          <i class="fa fa-download me-1"></i> Télécharger
-        </a>
-        <button id="printPdfBtn" class="btn btn-info" style="display: none;">
-          <i class="fa fa-print me-1"></i> Imprimer
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+<x-pdf-preview-modal filename="demande_calcul_notes_{{ now()->format('Y-m-d') }}.pdf" />
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  // Handle PDF generation and preview
-  document.getElementById('generatePdfBtn').addEventListener('click', function() {
-    // Validate form first
-    const form = document.getElementById('pdfForm');
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    // Check if at least one semester is selected
-    const semesters = document.querySelectorAll('input[name="semesters[]"]:checked');
-    if (semesters.length === 0) {
+  // At least one semester must be selected (checked before the PDF request is sent).
+  document.getElementById('pdfForm').addEventListener('pdfpreview:beforesubmit', function (event) {
+    if (!document.querySelector('input[name="semesters[]"]:checked')) {
+      event.preventDefault();
       alert('Veuillez sélectionner au moins un semestre');
-      return;
     }
-
-    // Show the preview modal
-    const previewModal = new bootstrap.Modal(document.getElementById('pdfPreviewModal'));
-    previewModal.show();
-
-    // Show loading state
-    document.getElementById('pdfLoading').style.display = 'flex';
-    const previewFrame = document.getElementById('pdfPreviewFrame');
-    if (!previewFrame) {
-      console.error('PDF preview iframe #pdfPreviewFrame not found in the page (it may have been stripped by the server).');
-      document.getElementById('pdfLoading').innerHTML =
-        '<div class="alert alert-danger">Erreur lors de la génération du PDF. Veuillez réessayer.</div>';
-      return;
-    }
-    previewFrame.classList.add('d-none');
-    document.getElementById('printPdfBtn').style.display = 'none';
-
-    // Submit form data via AJAX
-    const formData = new FormData(form);
-    
-    fetch(form.action, {
-      method: 'POST',
-      body: formData,
-      headers: {
-        'Accept': 'application/pdf',
-        'X-Requested-With': 'XMLHttpRequest'
-      }
-    })
-    .then(response => {
-      if (!response.ok) throw new Error('Network response was not ok');
-      return response.blob();
-    })
-    .then(blob => {
-      const pdfUrl = URL.createObjectURL(blob);
-      const pdfFrame = document.getElementById('pdfPreviewFrame');
-      
-      document.getElementById('pdfLoading').style.display = 'none';
-      pdfFrame.classList.remove('d-none');
-      pdfFrame.src = pdfUrl;
-      
-      document.getElementById('downloadPdfBtn').href = pdfUrl;
-      document.getElementById('printPdfBtn').style.display = 'inline-block';
-      
-      // Print functionality
-      document.getElementById('printPdfBtn').addEventListener('click', function() {
-        const printWindow = window.open(pdfUrl);
-        printWindow.onload = function() {
-          printWindow.print();
-        };
-      });
-
-      // Cleanup
-      document.getElementById('pdfPreviewModal').addEventListener('hidden.bs.modal', function() {
-        URL.revokeObjectURL(pdfUrl);
-        pdfFrame.src = '';
-      }, { once: true });
-    })
-    .catch(error => {
-      console.error('Error:', error);
-      document.getElementById('pdfLoading').innerHTML = 
-        '<div class="alert alert-danger">Erreur lors de la génération du PDF. Veuillez réessayer.</div>';
-    });
   });
 });
 </script>
