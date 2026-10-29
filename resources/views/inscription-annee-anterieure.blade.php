@@ -49,7 +49,7 @@
 
             <!-- Quick Stats -->
             <div class="row">
-                <form id="pdfForm" action="/inscription-annee-anterieure" method="POST" target="_blank">
+                <form id="pdfForm" action="{{ url('/inscription-annee-anterieure') }}" method="POST" target="_blank">
                     @csrf
 
                     <div class="mb-3">
