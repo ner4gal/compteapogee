@@ -73,7 +73,7 @@
                 <x-form.select name="centre_traitement[]" id="centre_traitement" label="Centres de traitement" :options="$apogee['centres_traitement']"
                     :value="(array) ($profile->centre_traitement ?? [])" multiple searchable :required="false" placeholder="Choisir un ou plusieurs centres…" :help="$multiHelp" />
                 <x-form.select name="centre_inscription_pedagogique[]" id="centre_inscription_pedagogique" label="Centres d'inscription pédagogique"
-                    :options="$apogee['centres_inscription']" :value="(array) ($profile->centre_inscription_pedagogique ?? [])"
+                    :options="$apogee['centres_inscription_pedagogique']" :value="(array) ($profile->centre_inscription_pedagogique ?? [])"
                     multiple searchable :required="false" placeholder="Choisir un ou plusieurs centres…" :help="$multiHelp" />
                 <x-form.select name="centre_incompatibilite[]" id="centre_incompatibilite" label="Centres d'incompatibilité"
                     :options="$apogee['centres_incompatibilite']" :value="(array) ($profile->centre_incompatibilite ?? [])"

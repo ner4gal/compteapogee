@@ -57,7 +57,7 @@ return [
         'CEC' => 'CTN_ENSC / CEC', 'CTS' => 'CTSciences / CTS', 'CTE' => 'CT_NSA_DOC / CTE',
     ],
 
-    'centres_inscription' => [
+    'centres_inscription_pedagogique' => [
         'MPD' => 'Centre Inscrip pédag Mast FSJES / MPD', 'PMS' => 'Centre Inscrip pédagog Mét Sport / PMS',
         'PFC' => 'Centre Inscript pédag ForConti ENCG / PFC', 'PFS' => 'Centre Inscript pédag ForConti Fac. Scien / PFS',
         'PLJ' => 'Centre Inscript pédag Lic Jurd / PLJ', 'PLA' => 'Centre Inscript pédag Lic fac lang art / PLA',
