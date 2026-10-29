@@ -1,32 +1,35 @@
+{{-- Session messages are shown as toasts by public/assets/js/uit.js; validation errors from
+     non-AJAX forms stay visible at the top of the page. --}}
 @php
-    $flashes = [
-        'success' => 'alert-success',
-        'warning' => 'alert-warning',
-        'error' => 'alert-danger',
-    ];
+    $types = ['success' => 'success', 'warning' => 'warning', 'error' => 'error'];
+    $titles = ['success' => 'Opération réussie', 'warning' => 'Attention', 'error' => 'Erreur'];
+    $flashes = collect($types)
+        ->filter(fn ($type, $key) => session()->has($key))
+        ->map(fn ($type, $key) => ['type' => $type, 'title' => $titles[$key], 'message' => session($key)])
+        ->values();
 @endphp
 
-@if (collect($flashes)->keys()->contains(fn ($key) => session()->has($key)) || $errors->any())
-    <div class="content pb-0">
-        @foreach ($flashes as $key => $class)
-            @if (session()->has($key))
-                <div class="alert {{ $class }} alert-dismissible" role="alert">
-                    {{ session($key) }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-                </div>
-            @endif
-        @endforeach
+@if ($flashes->isNotEmpty())
+    <script type="application/json" id="uitFlash">{!! json_encode($flashes, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    <noscript>
+        <div class="content pb-0">
+            @foreach ($flashes as $flash)
+                <div class="alert alert-{{ $flash['type'] === 'error' ? 'danger' : $flash['type'] }}">{{ $flash['message'] }}</div>
+            @endforeach
+        </div>
+    </noscript>
+@endif
 
-        @if ($errors->any())
-            <div class="alert alert-danger alert-dismissible" role="alert">
-                <p class="mb-1">Veuillez corriger les erreurs suivantes :</p>
-                <ul class="mb-0">
-                    @foreach ($errors->all() as $message)
-                        <li>{{ $message }}</li>
-                    @endforeach
-                </ul>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-            </div>
-        @endif
+@if ($errors->any())
+    <div class="content pb-0">
+        <div class="alert alert-danger alert-dismissible" role="alert">
+            <p class="mb-1">Veuillez corriger les erreurs suivantes :</p>
+            <ul class="mb-0">
+                @foreach ($errors->all() as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
     </div>
 @endif
