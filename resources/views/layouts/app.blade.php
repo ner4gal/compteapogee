@@ -1,31 +1,30 @@
 <!doctype html>
-<html lang="en" class="remember-theme">
+<html lang="fr" class="remember-theme">
 
 <head>
     <meta charset="utf-8">
 
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
 
-    <title>Apogée UIT | Portail Administratif</title>
+    <title>@hasSection('title')@yield('title') | @endif Apogée UIT | Portail Administratif</title>
 
-    <meta name="description" content="Dashmix - Bootstrap 5 Admin Template &amp; UI Framework created by pixelcave">
-    <meta name="author" content="pixelcave">
-    <meta name="robots" content="index, follow">
+    <meta name="description" content="Portail administratif APOGEE de l'Université Ibn Tofail : demandes de compte et demandes administratives.">
+    <meta name="author" content="Université Ibn Tofail">
+    <!-- Internal portal: keep it out of search engines. -->
+    <meta name="robots" content="noindex, nofollow">
 
     <!-- Open Graph Meta -->
-    <meta property="og:title" content="Dashmix - Bootstrap 5 Admin Template &amp; UI Framework">
-    <meta property="og:site_name" content="Dashmix">
-    <meta property="og:description"
-        content="Dashmix - Bootstrap 5 Admin Template &amp; UI Framework created by pixelcave">
+    <meta property="og:title" content="Apogée UIT | Portail Administratif">
+    <meta property="og:site_name" content="Apogée UIT">
+    <meta property="og:description" content="Portail administratif APOGEE de l'Université Ibn Tofail.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="">
-    <meta property="og:image" content="">
+    <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:image" content="{{ asset('assets/media/favicons/logo.png') }}">
 
     <!-- Icons -->
-    <!-- The following icons can be replaced with your own, they are used by desktop and mobile browsers -->
-    <link rel="shortcut icon" href="assets/media/favicons/logo.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/media/favicons/logo.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/media/favicons/logo.png">
+    <link rel="shortcut icon" href="{{ asset('assets/media/favicons/logo.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/media/favicons/logo.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/media/favicons/logo.png') }}">
     <!-- END Icons -->
 
     <!-- Stylesheets -->
@@ -247,7 +246,7 @@
                                 <li class="nav-main-item">
                                     <a class="nav-main-link" href="{{ route('doctorat.inscription.show') }}">
                                         <i class="fa fa-file-word fa-2x text-muted"></i>
-                                        <span class="nav-main-link-name ms-3">nscription Administrative Doctorat</span>
+                                        <span class="nav-main-link-name ms-3">Inscription Administrative Doctorat</span>
                                     </a>
                                 </li>
                                 <li class="nav-main-item">
@@ -354,20 +353,7 @@
     <!-- Dashmix JS -->
    <!-- Scripts -->
    <script src="{{ asset('assets/js/dashmix.app.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/chart.js/chart.umd.js') }}"></script>
-    <script src="{{ asset('assets/js/pages/db_corporate_slim.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/datatables/dataTables.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/datatables-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/datatables-responsive/js/dataTables.responsive.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/datatables-responsive-bs5/js/responsive.bootstrap5.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/datatables-buttons/dataTables.buttons.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/datatables-buttons-bs5/js/buttons.bootstrap5.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/datatables-buttons-jszip/jszip.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/datatables-buttons-pdfmake/pdfmake.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/datatables-buttons-pdfmake/vfs_fonts.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/datatables-buttons/buttons.print.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/datatables-buttons/buttons.html5.min.js') }}"></script>
-    <script src="{{ asset('assets/js/pages/be_tables_datatables.min.js') }}"></script>
+    {{-- Page-specific libraries (e.g. DataTables on the admin dashboard) are pushed by the pages. --}}
     @yield('scripts')
     @stack('scripts')
 </body>
