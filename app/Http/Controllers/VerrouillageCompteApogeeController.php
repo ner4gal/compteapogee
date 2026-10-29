@@ -6,7 +6,6 @@ use App\Models\ApogeeUser;
 use App\Models\VerrouillageCompteApogee;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 
 class VerrouillageCompteApogeeController extends Controller
 {
@@ -43,12 +42,10 @@ class VerrouillageCompteApogeeController extends Controller
             'nom_prenom' => $validated['nom_prenom'],
             'username_apogee' => $validated['username_apogee'],
             'motif_verrouillage' => $validated['motif_verrouillage'],
+            // Legacy column, kept in sync for databases that still read it.
+            'resultat_verrouillage' => $validated['motif_verrouillage'],
             'statut' => $request->input('statut', 'En attente'),
         ];
-
-        if (Schema::hasColumn('verrouillage_compte_apogees', 'resultat_verrouillage')) {
-            $payload['resultat_verrouillage'] = $validated['motif_verrouillage'];
-        }
 
         VerrouillageCompteApogee::create($payload);
 
