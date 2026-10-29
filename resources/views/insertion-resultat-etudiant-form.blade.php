@@ -185,32 +185,7 @@
         </div>
     </div>
 
-    <!-- PDF Preview Modal -->
-    <div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-labelledby="pdfPreviewModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="pdfPreviewModalLabel">Aperçu du PDF</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body text-center">
-                    <div id="pdfLoading" class="d-flex justify-content-center align-items-center" style="height: 300px;">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Chargement...</span>
-                        </div>
-                        <p class="ms-3">Génération du PDF en cours...</p>
-                    </div>
-                    <iframe id="pdfPreviewFrame" class="d-none" style="width: 100%; height: 600px; border: none;" title="Aperçu du PDF"></iframe>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-                    <a id="downloadPdfBtn" class="btn btn-primary" href="#" download="demande_modification_notes.pdf">
-                        <i class="fa fa-download me-1"></i> Télécharger
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-pdf-preview-modal filename="demande_resultat_etudiant_{{ now()->format('Y-m-d') }}.pdf" />
 
     <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -235,72 +210,6 @@
             moduleIndex++;
         });
 
-        // Handle PDF generation and preview
-        document.getElementById('generatePdfBtn').addEventListener('click', function() {
-            // Validate form first
-            const form = document.getElementById('pdfForm');
-            if (!form.checkValidity()) {
-                form.reportValidity();
-                return;
-            }
-
-            // Show the preview modal
-            const previewModal = new bootstrap.Modal(document.getElementById('pdfPreviewModal'));
-            previewModal.show();
-
-            // Show loading state
-            document.getElementById('pdfLoading').style.display = 'flex';
-            const previewFrame = document.getElementById('pdfPreviewFrame');
-            if (!previewFrame) {
-                console.error('PDF preview iframe #pdfPreviewFrame not found in the page (it may have been stripped by the server).');
-                document.getElementById('pdfLoading').innerHTML =
-                    '<div class="alert alert-danger">Erreur lors de la génération du PDF. Veuillez réessayer.</div>';
-                return;
-            }
-            previewFrame.classList.add('d-none');
-
-            // Submit form data via AJAX
-            const formData = new FormData(form);
-            
-            fetch(form.action, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'Accept': 'application/pdf',
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.blob();
-            })
-            .then(blob => {
-                // Create object URL for the PDF
-                const pdfUrl = URL.createObjectURL(blob);
-                
-                // Hide loading and show PDF
-                document.getElementById('pdfLoading').style.display = 'none';
-                const pdfFrame = document.getElementById('pdfPreviewFrame');
-                pdfFrame.classList.remove('d-none');
-                pdfFrame.src = pdfUrl;
-                
-                // Set download link
-                document.getElementById('downloadPdfBtn').href = pdfUrl;
-                
-                // Clean up object URL when modal is closed
-                document.getElementById('pdfPreviewModal').addEventListener('hidden.bs.modal', function() {
-                    URL.revokeObjectURL(pdfUrl);
-                    pdfFrame.src = '';
-                }, { once: true });
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                document.getElementById('pdfLoading').innerHTML = 
-                    '<div class="alert alert-danger">Erreur lors de la génération du PDF. Veuillez réessayer.</div>';
-            });
-        });
     });
     </script>
 @endsection
