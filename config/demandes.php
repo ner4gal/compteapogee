@@ -115,6 +115,22 @@ return [
         'Institut des Métiers de Sport',
     ],
 
+    // Values are stored as-is in the demands: do not rename them.
+    'cycles' => [
+        'Licence', 'Master', 'Lus', 'Mus', 'DUT', 'Classe préparatoire ENCG',
+        'Classe préparatoire Cycle Ingénieur', 'Cycle Ingénieur', 'Diplome ENCG',
+    ],
+
+    // How each stored status is shown to the user (badge label + colour).
+    'statuts' => [
+        'En attente' => ['label' => 'En attente', 'tone' => 'warning', 'icon' => 'fa-hourglass-half'],
+        'Traitement en cours' => ['label' => 'Traitement en cours', 'tone' => 'info', 'icon' => 'fa-spinner'],
+        'Traité' => ['label' => 'Traité', 'tone' => 'success', 'icon' => 'fa-circle-check'],
+        'Approuvé' => ['label' => 'Traité', 'tone' => 'success', 'icon' => 'fa-circle-check'],
+        'Rejeté' => ['label' => 'Refusé', 'tone' => 'danger', 'icon' => 'fa-circle-xmark'],
+        'Refusé' => ['label' => 'Refusé', 'tone' => 'danger', 'icon' => 'fa-circle-xmark'],
+    ],
+
     // Shown in a toast after the user downloads a generated PDF.
     // TODO: wording to be confirmed by the APOGEE service.
     'pdf_next_step' => "Imprimez le document, faites-le signer puis déposez-le auprès du service APOGEE.",

@@ -160,7 +160,8 @@
     /* Returns true when the form passes the browser constraints; otherwise shows the errors inline. */
     function validateClientSide(form) {
         clearAllErrors(form);
-        if (form.checkValidity()) {
+        var groupsValid = validateGroups(form);
+        if (form.checkValidity() && groupsValid) {
             return true;
         }
         var seen = {};
@@ -175,11 +176,29 @@
             seen[key] = true;
             setFieldError(form, el, clientMessage(el));
         });
+        focusFirst(form);
+        return false;
+    }
+
+    // Checkbox groups where at least one box must be ticked (no native constraint exists).
+    function validateGroups(form) {
+        var valid = true;
+        form.querySelectorAll('[data-required-group]').forEach(function (group) {
+            var boxes = form.querySelectorAll('[name="' + CSS.escape(group.dataset.requiredGroup) + '"]');
+            var ticked = Array.prototype.some.call(boxes, function (box) { return box.checked; });
+            if (!ticked && boxes.length) {
+                setFieldError(form, boxes[0], 'Veuillez cocher au moins une case.');
+                valid = false;
+            }
+        });
+        return valid;
+    }
+
+    function focusFirst(form) {
         var first = firstInvalid(form);
         if (first) {
             focusField(first);
         }
-        return false;
     }
 
     /* ------------------------------------------------------------ modal */

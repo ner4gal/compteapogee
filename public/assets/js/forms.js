@@ -155,6 +155,20 @@
         var pasteImport = root.querySelector('[data-paste-import]');
         var pasteCancel = root.querySelector('[data-paste-cancel]');
         var prefix = root.dataset.name || 'students';
+        var one = root.dataset.one || 'ligne';
+        var many = root.dataset.many || 'lignes';
+        var removeLabel = root.dataset.removeLabel || 'la ligne';
+        var duplicateCol = root.dataset.duplicate || null;
+        var duplicateLabel = root.dataset.duplicateLabel || 'numéro';
+        var columns = Array.prototype.map.call(template.content.querySelectorAll('[data-col]'), function (input) {
+            return input.dataset.col;
+        });
+        var initial = [];
+        try {
+            initial = root.dataset.initial ? JSON.parse(root.dataset.initial) : [];
+        } catch (error) {
+            console.error('Rows: invalid data-initial', error);
+        }
 
         function rows() {
             return Array.prototype.slice.call(list.querySelectorAll('[data-row]'));
@@ -177,10 +191,10 @@
                     }
                 });
                 var remove = row.querySelector('[data-remove-row]');
-                remove.setAttribute('aria-label', "Retirer l'étudiant " + (i + 1));
+                remove.setAttribute('aria-label', 'Retirer ' + removeLabel + ' ' + (i + 1));
                 remove.disabled = all.length === 1;
             });
-            counter.textContent = plural(all.length, 'étudiant', 'étudiants');
+            counter.textContent = plural(all.length, one, many);
             checkDuplicates();
         }
 
@@ -218,8 +232,11 @@
         }
 
         function checkDuplicates() {
+            if (!duplicateCol) {
+                return;
+            }
             var seen = {};
-            var inputs = list.querySelectorAll('[data-col="apogee"]');
+            var inputs = list.querySelectorAll('[data-col="' + duplicateCol + '"]');
             inputs.forEach(function (input, i) {
                 var value = input.value.trim();
                 input.classList.remove('is-duplicate');
@@ -238,7 +255,7 @@
             var text = duplicateBox.querySelector('[data-duplicate-text]');
             if (duplicates.length) {
                 text.textContent = duplicates.map(function (value) {
-                    return 'Le N° Apogée ' + value + ' apparaît plusieurs fois (lignes ' + seen[value].join(', ') + ').';
+                    return 'Le ' + duplicateLabel + ' ' + value + ' apparaît plusieurs fois (lignes ' + seen[value].join(', ') + ').';
                 }).join(' ') + ' Vérifiez la liste avant de générer le PDF.';
                 duplicateBox.classList.remove('d-none');
             } else {
@@ -246,7 +263,8 @@
             }
         }
 
-        // "12345678<TAB>Nom Prénom" or "12345678;Nom Prénom", one student per line.
+        // One row per line, cells separated by tabs (Excel) or semicolons, in the column order of
+        // the table. Extra cells are joined into the last column (e.g. a name split in two cells).
         function parsePaste(text) {
             var students = [];
             var skipped = 0;
@@ -254,17 +272,20 @@
                 if (!line.trim()) {
                     return;
                 }
-                var cols = line.split(/\t|;/).map(function (c) { return c.trim(); }).filter(Boolean);
-                if (cols.length < 2) {
+                // Header row copied with the data ("N° Apogée | Nom"): it has no digit.
+                if (i === 0 && !/\d/.test(line)) {
+                    return;
+                }
+                var cells = line.split(/\t|;/).map(function (c) { return c.trim(); }).filter(Boolean);
+                if (cells.length < columns.length) {
                     skipped++;
                     return;
                 }
-                var apogee = cols[0];
-                // Header row copied with the data ("N° Apogée | Nom").
-                if (i === 0 && !/\d/.test(apogee)) {
-                    return;
-                }
-                students.push({ apogee: apogee, name: cols.slice(1).join(' ') });
+                var row = {};
+                columns.forEach(function (col, c) {
+                    row[col] = c === columns.length - 1 ? cells.slice(c).join(' ') : cells[c];
+                });
+                students.push(row);
             });
             return { students: students, skipped: skipped };
         }
@@ -288,9 +309,9 @@
             if (window.UitToast) {
                 window.UitToast.show({
                     type: result.skipped ? 'warning' : 'success',
-                    title: plural(result.students.length, 'étudiant ajouté', 'étudiants ajoutés'),
+                    title: plural(result.students.length, one + ' ajouté', many + ' ajoutés'),
                     message: result.skipped
-                        ? plural(result.skipped, 'ligne ignorée', 'lignes ignorées') + ' : il faut le N° Apogée et le nom sur chaque ligne.'
+                        ? plural(result.skipped, 'ligne ignorée', 'lignes ignorées') + ' : chaque ligne doit contenir ' + columns.length + ' colonnes.'
                         : 'Vérifiez la liste avant de générer le PDF.'
                 });
             }
@@ -358,15 +379,20 @@
             });
         }
 
-        root.uitReset = function () {
+        // Edit pages start with the saved rows; "Réinitialiser" goes back to them.
+        function fillInitial() {
             list.replaceChildren();
-            addRow(null, false);
+            (initial.length ? initial : [null]).forEach(function (values) { addRow(values, false); });
+        }
+
+        root.uitReset = function () {
+            fillInitial();
             if (pastePanel && !pastePanel.classList.contains('d-none')) {
                 closePaste();
             }
         };
 
-        addRow(null, false);
+        fillInitial();
     }
 
     /* ------------------------------------------------------------ unsaved changes + reset */
