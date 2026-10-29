@@ -2,123 +2,55 @@
 
 @section('title', 'Demande de fermeture definitive de compte APOGEE')
 
-@section('content')
-<div class="bg-body-extra-light">
-    <div class="content content-full">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb breadcrumb-alt bg-body-light px-4 py-2 rounded push">
-                <li class="breadcrumb-item">
-                    <a href="{{ route('home') }}">Accueil / Table de bord</a>
-                </li>
-                <li class="breadcrumb-item">
-                    <a href="{{ route('Demands') }}">Demandes</a>
-                </li>
-                <li class="breadcrumb-item active" aria-current="page">Fermeture definitive compte APOGEE</li>
-            </ol>
-        </nav>
+@section('page_header')
+    @include('partials.page-header')
+@endsection
 
-        <div class="row">
-            <div class="col-12 col-md-6 col-xl-6">
-                <a class="block block-rounded block-bordered block-link-shadow text-center" href="{{ route('home') }}">
-                    <div class="block-content">
-                        <p class="my-2">
-                            <i class="fa fa-compass fa-2x text-muted"></i>
-                        </p>
-                        <p class="fw-semibold">Accueil / Table de bord</p>
-                    </div>
-                </a>
-            </div>
-            <div class="col-12 col-md-6 col-xl-6">
-                <a class="block block-rounded block-bordered block-link-shadow text-center" href="{{ route('Demands') }}">
-                    <div class="block-content">
-                        <p class="my-2">
-                            <i class="fa fa-file-word fa-2x text-muted"></i>
-                        </p>
-                        <p class="fw-semibold">Les Demandes Administratives</p>
-                    </div>
-                </a>
+@php
+    $etablissement = old('etablissement', $apogeeUser->etablissement ?? '');
+    $etablissements = config('demandes.etablissements');
+    // Keep a profile value that is not in the list rather than losing it.
+    if ($etablissement && ! in_array($etablissement, $etablissements, true)) {
+        $etablissements[] = $etablissement;
+    }
+@endphp
+
+@section('content')
+    <div class="uit-container">
+        <div class="uit-callout" role="note">
+            <i class="fa fa-triangle-exclamation" aria-hidden="true"></i>
+            <div>
+                <strong>La fermeture est définitive.</strong>
+                Le compte APOGEE ne pourra plus être utilisé. Pour une absence temporaire, contactez le service APOGEE au lieu de faire cette demande.
             </div>
         </div>
 
-        <h2 class="text-center mb-4">
-            <i class="fa fa-lock me-2 text-muted"></i>
-            Demande de fermeture definitive de compte APOGEE
-        </h2>
-
-        <form id="pdfForm" method="POST" action="{{ route('verrouillage.compte.apogee.store') }}">
+        <form id="pdfForm" method="POST" action="{{ route('verrouillage.compte.apogee.store') }}" novalidate data-uit-form>
             @csrf
+            <x-form.required-note />
 
-            <div class="mb-3">
-                <label class="form-label">Etablissement</label>
-                <input
-                    type="text"
-                    name="etablissement"
-                    class="form-control"
-                    value="{{ old('etablissement', $apogeeUser->etablissement ?? '') }}"
-                    required
-                >
-            </div>
+            <x-form.section step="1" title="Compte à fermer" description="Pré-rempli depuis votre profil APOGEE : vérifiez les informations.">
+                <div class="row g-4">
+                    <x-form.select name="etablissement" label="Établissement" :options="$etablissements" :value="$etablissement" col="col-md-8"
+                        searchable remember="etablissement" placeholder="Rechercher un établissement…" />
+                    <x-form.date name="date_demande" :value="old('date_demande', now()->format('Y-m-d'))" />
+                    <x-form.input name="nom_prenom" label="Nom & Prénom" :value="old('nom_prenom', $apogeeUser->nom_prenom ?? $user->name)" />
+                    <x-form.input name="fonction" label="Fonction" :value="old('fonction', $apogeeUser->fonction ?? '')" placeholder="Ex. : Gestionnaire de scolarité" />
+                    <x-form.input name="username_apogee" label="Nom d'utilisateur APOGEE" :value="old('username_apogee', $apogeeUser->nom_utilisateur_apogee ?? '')"
+                        placeholder="Ex. : agent.fs" help="L'identifiant utilisé pour se connecter à APOGEE." />
+                </div>
+            </x-form.section>
 
-            <div class="mb-3">
-                <label class="form-label">Date de la demande</label>
-                <input
-                    type="date"
-                    name="date_demande"
-                    class="form-control"
-                    value="{{ old('date_demande', now()->format('Y-m-d')) }}"
-                    required
-                >
-            </div>
+            <x-form.section step="2" title="Motif" description="Ce texte apparaît tel quel sur le document.">
+                <x-form.textarea name="motif_verrouillage" label="Pourquoi le compte doit-il être fermé définitivement ?" rows="5"
+                    :value="old('motif_verrouillage')"
+                    placeholder="Ex. : Départ à la retraite de l'agent le 30/09/2026 ; le compte n'a plus d'utilisateur."
+                    help="Indiquez la raison et, si possible, la date à partir de laquelle le compte n'est plus utilisé." />
+            </x-form.section>
 
-            <div class="mb-3">
-                <label class="form-label">Fonction</label>
-                <input
-                    type="text"
-                    name="fonction"
-                    class="form-control"
-                    value="{{ old('fonction', $apogeeUser->fonction ?? '') }}"
-                    required
-                >
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Nom & Prénom</label>
-                <input
-                    type="text"
-                    name="nom_prenom"
-                    class="form-control"
-                    value="{{ old('nom_prenom', $apogeeUser->nom_prenom ?? $user->name) }}"
-                    required
-                >
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Username APOGEE</label>
-                <input
-                    type="text"
-                    name="username_apogee"
-                    class="form-control"
-                    value="{{ old('username_apogee', $apogeeUser->nom_utilisateur_apogee ?? '') }}"
-                    required
-                >
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Pourquoi vous avez besoin de fermer definitivement le compte</label>
-                <textarea
-                    name="motif_verrouillage"
-                    rows="5"
-                    class="form-control"
-                    required
-                >{{ old('motif_verrouillage') }}</textarea>
-            </div>
-
-            <button type="button" id="generatePdfBtn" class="btn btn-primary w-100">
-                Générer la demande
-            </button>
+            <x-form.actionbar />
         </form>
     </div>
-</div>
 
-<x-pdf-preview-modal filename="demande_fermeture_compte_apogee_{{ now()->format('Y-m-d') }}.pdf" />
+    <x-pdf-preview-modal filename="demande_fermeture_compte_apogee_{{ now()->format('Y-m-d') }}.pdf" />
 @endsection
