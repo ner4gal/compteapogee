@@ -331,6 +331,8 @@
 
             <!-- END Hero -->
 
+            @include('partials.flash')
+
             @yield('content')
         </main>
         <!-- END Main Content -->
