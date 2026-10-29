@@ -98,6 +98,6 @@ class FormHtmlTest extends TestCase
 
         $html = $this->get(route('inscription-annee-anterieure.show', $model::sole()->id))->getContent();
 
-        $this->assertMatchesRegularExpression('/id="reinscription"\s+value="Réinscription" checked/', $html);
+        $this->assertMatchesRegularExpression('/id="reinscription"\s+value="Réinscription"\s+checked/', $html);
     }
 }

@@ -427,9 +427,11 @@
                 });
                 form.querySelectorAll('.has-error').forEach(function (el) { el.classList.remove('has-error'); });
                 form.querySelectorAll('[data-feedback]').forEach(function (el) { el.textContent = ''; el.classList.remove('d-block'); });
+                // form.reset() restored each <select> to its initial option (empty on a new
+                // demand, the saved value on an edit page): show it in select2 too.
                 form.querySelectorAll('select[data-searchable]').forEach(function (select) {
                     if (hasSelect2(select)) {
-                        jQuery(select).val('').trigger('change.select2');
+                        jQuery(select).trigger('change.select2');
                     }
                 });
                 applyDefaults(form);

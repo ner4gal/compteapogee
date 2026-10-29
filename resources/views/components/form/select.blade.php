@@ -19,6 +19,10 @@
     $id = $id ?? str_replace(['[', ']'], '', $name);
     $helpId = $help ? $id . '-help' : null;
     $options = array_is_list($options) ? array_combine($options, $options) : $options;
+    // A saved value outside the list (older year, renamed option…) must stay selectable.
+    if (! $multiple && ! blank($value) && ! array_key_exists((string) $value, $options)) {
+        $options[(string) $value] = $value;
+    }
     $selected = collect($multiple ? (array) $value : [$value])->map(fn ($v) => (string) $v)->all();
 @endphp
 

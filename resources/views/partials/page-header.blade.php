@@ -3,7 +3,7 @@
 @php
     $header = null;
     if (isset($title)) {
-        $header = ['title' => $title, 'description' => $description ?? null, 'icon' => $icon ?? 'fa-house', 'crumbs' => []];
+        $header = ['title' => $title, 'description' => $description ?? null, 'icon' => $icon ?? 'fa-house', 'crumbs' => $crumbs ?? []];
     } else {
         foreach (config('demandes.categories') as $category) {
             foreach ($category['items'] as $item) {
