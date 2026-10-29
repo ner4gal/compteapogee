@@ -46,7 +46,7 @@ class calculNotesController extends Controller
             'cycle'               => $validatedData['cycle'],
             'filiere'             => $validatedData['filiere'],
             'annee_universitaire' => $validatedData['AnneeCon'],
-            'semesters'           => json_encode($validatedData['semesters']), // array must be serialized
+            'semesters'           => $validatedData['semesters'], // the model's array cast serializes it
             'Raison'              => $validatedData['mtf'], // ← this is what was missing in your insert
             'statut'              => $request->input('statut', 'En attente'),
         ];
@@ -89,12 +89,17 @@ public function update(Request $request, $id)
         'NumETD' => $request->NumETD,
         'cycle' => $request->cycle,
         'filiere' => $request->filiere,
-        'annee_inscription' => $request->AnneeCon,
+        'annee_universitaire' => $request->AnneeCon,
         'semesters' => $request->semesters,
     ]);
 
+    // The PDF view reads the form field names, not the model attributes.
+    $pdfData = $request->only(['etbl', 'dateDM', 'NomPrenomETD', 'NumETD', 'cycle', 'filiere', 'AnneeCon', 'semesters']);
+    $pdfData['mtf'] = $demand->Raison;
+    $pdfData['statut'] = $demand->statut;
+
     // PDF
-    $pdf = PDF::loadView('pdf.demande_calcul_notes_pdf', ['data' => $demand])->setPaper('a4', 'portrait');
+    $pdf = PDF::loadView('pdf.demande_calcul_notes_pdf', ['data' => $pdfData])->setPaper('a4', 'portrait');
     return $pdf->download('calcul_notes.pdf');
 }
 public function updateStatus(Request $request, $id)

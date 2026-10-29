@@ -91,7 +91,7 @@
                 <label class="form-label">Année universitaire concernée</label>
                 <select name="AnneeCon" class="form-select" required>
                     @for($year = 2015; $year <= 2023; $year++)
-                        <option value="{{ $year }}-{{ $year + 1 }}" {{ $demand->annee_inscription == "$year-".($year + 1) ? 'selected' : '' }}>
+                        <option value="{{ $year }}-{{ $year + 1 }}" {{ $demand->annee_universitaire == "$year-".($year + 1) ? 'selected' : '' }}>
                             {{ $year }}-{{ $year + 1 }}
                         </option>
                     @endfor

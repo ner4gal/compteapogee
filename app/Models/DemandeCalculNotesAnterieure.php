@@ -37,9 +37,17 @@ class DemandeCalculNotesAnterieure extends Model
         'semesters' => 'array', // Automatically converts JSON to an array and vice versa.
     ];
     protected $appends = ['semesters_array'];
-    public function getSemestersArrayAttribute()
+    public function getSemestersArrayAttribute(): array
     {
-        return json_decode($this->semesters ?? '[]', true);
+        $value = $this->semesters;
+
+        // Older rows were json_encode()d before the array cast was applied, so the cast
+        // returns a JSON string for them instead of an array.
+        if (is_string($value)) {
+            $value = json_decode($value, true);
+        }
+
+        return is_array($value) ? $value : [];
     }
     
 }
