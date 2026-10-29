@@ -28,10 +28,8 @@ class StoreDoctoratInscriptionRequest extends PdfFormRequest
 
     public function attributes(): array
     {
-        return [
-            'etbl' => 'Etablissement',
+        return array_merge(parent::attributes(), [
             'ced' => 'CED',
-            'dateDM' => 'Date de la demande',
             'nomPrenom' => 'Nom & Prénom',
             'date1Ins' => 'Date de la 1ère inscription',
             'CIN' => 'CIN',
@@ -43,8 +41,7 @@ class StoreDoctoratInscriptionRequest extends PdfFormRequest
             'StructureRecherche' => 'Structure de recherche',
             'DirThese' => 'Directeur de thèse',
             'aneINS' => "Année d'inscription concernée",
-            'nrtDM' => 'Nature de la demande',
             'mtf' => 'Raison du retard',
-        ];
+        ]);
     }
 }

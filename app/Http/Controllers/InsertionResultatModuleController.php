@@ -2,36 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\InsertionResultatModuleRequest;
 use App\Models\ResulataModule;
 use PDF;
 
 class InsertionResultatModuleController extends Controller
 {
-    public function generatePDF(Request $request)
+    public function generatePDF(InsertionResultatModuleRequest $request)
     {
-        // Validate input
-        $validatedData = $request->validate([
-            'etbl' => 'required',
-            'dateDM' => 'required|date',
-            'typ' => 'required',
-            'flr' => 'required',
-            'module' => 'required',
-            'nrtDM' => 'required',
-            'Semestre' => 'required',
-            'AnneeCon' => 'required',
-            'raso' => 'required',
-            'ResP' => 'required',
-            'Cordi' => 'required',
-            'students' => 'required|array|min:1',
-            'students.*.apogee' => 'required',
-            'students.*.name' => 'required',
-            'students.*.session' => 'required',
-            'students.*.note_initiale' => 'required',
-            'students.*.note_corrigee' => 'required',
-            'statut'    => 'sometimes|string',
-            
-        ]);
+        $validatedData = $request->validated();
         $user = auth()->user();
         $dataToStore = [
             'user_id'        => auth()->id(),
@@ -49,7 +28,7 @@ class InsertionResultatModuleController extends Controller
             'responsable_module' => $validatedData['ResP'], // ✅ Add this line
             'coordinateur_filiere' => $validatedData['Cordi'], // ✅ Add this too
             'students'       => $validatedData['students'],
-            'statut'         => $request->input('statut', 'En attente'),
+            'statut'         => 'En attente',
             'nom_demande'    => "Demande d'insertion ou modification d'un résultat des années antérieures (Par Module)"
         ];
         
@@ -67,31 +46,12 @@ class InsertionResultatModuleController extends Controller
     $this->authorizeOwner($demand);
     return view('insertion-resultat-module.show', compact('demand'));
 }
-public function update(Request $request, $id)
+public function update(InsertionResultatModuleRequest $request, $id)
 {
     $demand = ResulataModule::findOrFail($id);
     $this->authorizeOwner($demand);
 
-    $validated = $request->validate([
-        'etbl' => 'required',
-        'dateDM' => 'required|date',
-        'typ' => 'required',
-        'flr' => 'required',
-        'module' => 'required',
-        'nrtDM' => 'required',
-        'Semestre' => 'required',
-        'AnneeCon' => 'required',
-        'ResP' => 'required',
-        'Cordi' => 'required',
-        'raso' => 'required',
-        'students' => 'required|array|min:1',
-        'students.*.apogee' => 'required',
-        'students.*.name' => 'required',
-        'students.*.session' => 'required',
-        'students.*.note_initiale' => 'required',
-        'students.*.note_corrigee' => 'required',
-    ]);
-
+    $validated = $request->validated();
 
     $demand->update([
         'etablissement' => $validated['etbl'],

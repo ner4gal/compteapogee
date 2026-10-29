@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SuppressionNoteEtudiant; // Ensure this model exists and has the required fields in $fillable.
-use Illuminate\Http\Request;
+use App\Http\Requests\SuppressionNoteEtudiantRequest;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class SuppressionNoteEtudiantController extends Controller
@@ -20,29 +20,10 @@ class SuppressionNoteEtudiantController extends Controller
     /**
      * Process the form submission, store the demand (including the statut and NumApogee), and generate the PDF.
      */
-    public function store(Request $request)
+    public function store(SuppressionNoteEtudiantRequest $request)
     {
-        // Validate the incoming request data.
-        $request->validate([
-            'etbl'         => 'required|string',
-            'dateDM'       => 'required|date',
-            'NomPrenom'    => 'required|string',
-            'NumApogee'    => 'required|string', // Now validated
-            'typ'          => 'required|string',
-            'flr'          => 'required|string',
-            'Semestre'     => 'required|string',
-            'AnneeCon'     => 'required|string',
-            'nrtDM'        => 'required|string',  // Should indicate "Suppression des notes"
-            'raison'       => 'required|string',  // Reason for suppression
-            'modules'      => 'required|array|min:1',
-            'modules.*.M'  => 'required|string',  // Module name
-            'modules.*.S'  => 'required|string',  // Session
-            'modules.*.NI' => 'required|string',  // Note (only one note field is used)
-            'statut'       => 'sometimes|string'  // Optional status field
-        ]);
-
-        // Retrieve form data.
-        $data = $request->all();
+        // Only validated fields reach the database and the PDF.
+        $data = $request->validated();
         $user = auth()->user();
         $nomDemande = "Demande de suppression des notes de l'année antérieure (Par Étudiant)";
 
@@ -51,19 +32,19 @@ class SuppressionNoteEtudiantController extends Controller
             'user_id'           => $user->id,
             'user_email'        => $user->email,
             'user_name'         => $user->name,
-            'etablissement'     => $request->etbl,
-            'NomPrenom'         => $request->NomPrenom,
-            'NumApogee'         => $request->NumApogee, // Added the NumApogee field here
-            'date_demande'      => $request->dateDM,
-            'cycle'             => $request->typ,
-            'filiere'           => $request->flr,
-            'Semestre'          => $request->Semestre,
-            'annee_inscription' => $request->AnneeCon,
-            'nature_demande'    => $request->nrtDM,
-            'raison_retard'     => $request->raison, // Reason for suppression
-            'modules'           => $request->modules,
+            'etablissement'     => $data['etbl'],
+            'NomPrenom'         => $data['NomPrenom'],
+            'NumApogee'         => $data['NumApogee'],
+            'date_demande'      => $data['dateDM'],
+            'cycle'             => $data['typ'],
+            'filiere'           => $data['flr'],
+            'Semestre'          => $data['Semestre'],
+            'annee_inscription' => $data['AnneeCon'],
+            'nature_demande'    => $data['nrtDM'],
+            'raison_retard'     => $data['raison'], // Reason for suppression
+            'modules'           => $data['modules'],
             'nom_demande'       => $nomDemande,
-            'statut'            => $request->input('statut', 'En attente')
+            'statut'            => 'En attente'
         ]);
 
         // Generate the PDF using the designated Blade view.
@@ -79,30 +60,13 @@ class SuppressionNoteEtudiantController extends Controller
         $this->authorizeOwner($demand);
         return view('suppression-note-etudiant.show', compact('demand'));
     }
-    public function update(Request $request, $id)
+    public function update(SuppressionNoteEtudiantRequest $request, $id)
 {
     // Retrieve the existing demand or throw a 404 error if not found.
     $demand = \App\Models\SuppressionNoteEtudiant::findOrFail($id);
     $this->authorizeOwner($demand);
 
-    // Validate the request data (same rules as in store, if applicable)
-    $validatedData = $request->validate([
-        'etbl'         => 'required|string',
-        'dateDM'       => 'required|date',
-        'NomPrenom'    => 'required|string',
-        'NumApogee'    => 'required|string',
-        'typ'          => 'required|string',
-        'flr'          => 'required|string',
-        'Semestre'     => 'required|string',
-        'AnneeCon'     => 'required|string',
-        'nrtDM'        => 'required|string',
-        'raison'       => 'required|string',
-        'modules'      => 'required|array|min:1',
-        'modules.*.M'  => 'required|string',
-        'modules.*.S'  => 'required|string',
-        'modules.*.NI' => 'required|string',
-        'statut'       => 'sometimes|string'
-    ]);
+    $validatedData = $request->validated();
 
     // Prepare the updated data
     $nomDemande = "Demande de suppression des notes de l'année antérieure (Par Étudiant)";
@@ -119,7 +83,8 @@ class SuppressionNoteEtudiantController extends Controller
         'raison_retard'     => $validatedData['raison'],
         'modules'           => $validatedData['modules'],
         'nom_demande'       => $nomDemande,
-        'statut'            => $request->input('statut', 'En attente')
+        // An edited demand goes back to "En attente" for review.
+        'statut'            => 'En attente'
     ];
 
     // Update the record

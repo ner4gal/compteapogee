@@ -90,7 +90,12 @@ class AuthorizationTest extends TestCase
         $this->actingAsApprovedUser();
 
         $this->get(route('demande.calcul.show', $demand->id))->assertForbidden();
-        $this->put(route('demande.calcul.update', $demand->id), [])->assertForbidden();
+        $this->put(route('demande.calcul.update', $demand->id), [
+            'etbl' => 'Autre', 'dateDM' => '2026-10-02', 'NomPrenomETD' => 'Pirate', 'NumETD' => '1',
+            'cycle' => 'Master', 'filiere' => 'X', 'AnneeCon' => '2025-2026', 'semesters' => ['S2'],
+        ])->assertForbidden();
+
+        $this->assertSame('Etudiant Test', $demand->fresh()->NomPrenomETD);
     }
 
     public function test_owner_and_admin_can_view_the_demand(): void

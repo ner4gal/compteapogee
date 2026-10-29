@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ApogeeUser;
 use App\Models\VerrouillageCompteApogee;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Http\Request;
+use App\Http\Requests\VerrouillageCompteApogeeRequest;
 
 class VerrouillageCompteApogeeController extends Controller
 {
@@ -17,16 +17,9 @@ class VerrouillageCompteApogeeController extends Controller
         return view('demande-verrouillage-compte-apogee', compact('user', 'apogeeUser'));
     }
 
-    public function store(Request $request)
+    public function store(VerrouillageCompteApogeeRequest $request)
     {
-        $validated = $request->validate([
-            'etablissement' => 'required|string|max:255',
-            'date_demande' => 'required|date',
-            'fonction' => 'required|string|max:255',
-            'nom_prenom' => 'required|string|max:255',
-            'username_apogee' => 'required|string|max:255',
-            'motif_verrouillage' => 'required|string',
-        ]);
+        $validated = $request->validated();
 
         $user = auth()->user();
         $nomDemande = 'Demande de fermeture definitive de compte APOGEE';
@@ -44,7 +37,7 @@ class VerrouillageCompteApogeeController extends Controller
             'motif_verrouillage' => $validated['motif_verrouillage'],
             // Legacy column, kept in sync for databases that still read it.
             'resultat_verrouillage' => $validated['motif_verrouillage'],
-            'statut' => $request->input('statut', 'En attente'),
+            'statut' => 'En attente',
         ];
 
         VerrouillageCompteApogee::create($payload);
