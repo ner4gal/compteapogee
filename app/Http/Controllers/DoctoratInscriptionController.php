@@ -8,119 +8,100 @@ use Google\Service\Docs;
 use Google\Service\Drive;
 use App\Models\DoctoratInscription;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\StoreDoctoratInscriptionRequest;
 
 class DoctoratInscriptionController extends Controller
 {
-    public function store(Request $request)
+    public function store(StoreDoctoratInscriptionRequest $request)
     {
-        // For testing, we're not performing validation here.
-        $data = $request->all();
+        $data = $request->validated();
 
-        // Store the data in the database using the DoctoratInscription model.
-        // It is assumed that the user is authenticated.
+        $pdfContent = $this->generatePdf($data);
+
+        // Saved only once the PDF exists, so a Google API failure does not leave a
+        // record the user cannot see and will submit again.
         $user = Auth::user();
-        $dataToStore = [
-            'user_id'            => $user->id,
-            'user_email'         => $user->email,
-            'user_name'          => $user->name,
-            'etbl'               => $data['etbl'],
-            'ced'                => $data['ced'],
-            'dateDM'             => $data['dateDM'],
-            'nomPrenom'          => $data['nomPrenom'],
-            'date1Ins'           => $data['date1Ins'],
-            'CIN'                => $data['CIN'],
-            'CNE'                => $data['CNE'],
-            'tel'                => $data['tel'],
-            'email'              => $data['email'],
-            'NumApogee'          => $data['NumApogee'],
-            'FormationDoctorale' => $data['FormationDoctorale'],
-            'StructureRecherche' => $data['StructureRecherche'],
-            'DirThese'           => $data['DirThese'],
-            'aneINS'             => $data['aneINS'],
-            'nrtDM'              => $data['nrtDM'],
-            'mtf'                => $data['mtf'],
-            // 'nom_demande' will use the default defined in the migration,
-            // or you can override it here if needed.
-        ];
+        DoctoratInscription::create(array_merge($data, [
+            'user_id'    => $user->id,
+            'user_email' => $user->email,
+            'user_name'  => $user->name,
+        ]));
 
-        DoctoratInscription::create($dataToStore);
+        // Sent from memory: the PDF holds personal data and must not stay on disk.
+        return response($pdfContent, 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="demande_inscription_doctorat.pdf"',
+        ]);
+    }
 
-        // Initialize Google Client
+    /**
+     * Fills the Google Docs template with the request data and exports it as PDF.
+     */
+    protected function generatePdf(array $data): string
+    {
         $client = new Client();
         $client->setAuthConfig(storage_path('google-docs-key.json'));
         $client->addScope([Docs::DOCUMENTS, Drive::DRIVE]);
 
-        // Create Google Docs and Drive service objects.
         $docsService = new Docs($client);
         $driveService = new Drive($client);
 
         // ID of your Google Docs template
         $templateId = '1m4oOB_VWoe1z97C5_pwZKB5XGx5JOYgmU9RjsZnrI2E';
 
-        // Create a copy of the template to work on
-        $copyTitle = 'Doctorat Inscription - ' . time();
         $copiedFile = $driveService->files->copy($templateId, new \Google\Service\Drive\DriveFile([
-            'name' => $copyTitle,
+            'name' => 'Doctorat Inscription - ' . time(),
         ]));
-
         $documentId = $copiedFile->id;
 
-        // Prepare a batchUpdate request to replace placeholders in the copied document.
-        // Using request data directly.
-        $requests = [];
-        $placeholders = [
-            '{{etbl}}'       => $data['etbl'],
-            '{{ced}}'        => $data['ced'],
-            '{{dateDM}}'     => $data['dateDM'],
-            '{{nomPrenom}}'  => $data['nomPrenom'],
-            '{{date1INS}}'   => $data['date1Ins'],
-            '{{cin}}'        => $data['CIN'],
-            '{{cne}}'        => $data['CNE'],
-            '{{tes}}'        => $data['tel'],
-            '{{email}}'      => $data['email'],
-            '{{napogge}}'    => $data['NumApogee'],
-            '{{formation}}'  => $data['FormationDoctorale'],
-            '{{strtRch}}'    => $data['StructureRecherche'],
-            '{{derctThese}}' => $data['DirThese'],
-            '{{aneINS}}'     => $data['aneINS'],
-            '{{nrtDM}}'      => $data['nrtDM'],
-            '{{raiso}}'      => $data['mtf'],
-        ];
-
-        foreach ($placeholders as $placeholder => $replacement) {
-            $requests[] = [
-                'replaceAllText' => [
-                    'containsText' => [
-                        'text' => $placeholder,
-                        'matchCase' => true,
-                    ],
-                    'replaceText' => $replacement,
-                ],
+        try {
+            $placeholders = [
+                '{{etbl}}'       => $data['etbl'],
+                '{{ced}}'        => $data['ced'],
+                '{{dateDM}}'     => $data['dateDM'],
+                '{{nomPrenom}}'  => $data['nomPrenom'],
+                '{{date1INS}}'   => $data['date1Ins'],
+                '{{cin}}'        => $data['CIN'],
+                '{{cne}}'        => $data['CNE'],
+                '{{tes}}'        => $data['tel'],
+                '{{email}}'      => $data['email'],
+                '{{napogge}}'    => $data['NumApogee'],
+                '{{formation}}'  => $data['FormationDoctorale'],
+                '{{strtRch}}'    => $data['StructureRecherche'],
+                '{{derctThese}}' => $data['DirThese'],
+                '{{aneINS}}'     => $data['aneINS'],
+                '{{nrtDM}}'      => $data['nrtDM'],
+                '{{raiso}}'      => $data['mtf'],
             ];
+
+            $requests = [];
+            foreach ($placeholders as $placeholder => $replacement) {
+                $requests[] = [
+                    'replaceAllText' => [
+                        'containsText' => [
+                            'text' => $placeholder,
+                            'matchCase' => true,
+                        ],
+                        'replaceText' => $replacement,
+                    ],
+                ];
+            }
+
+            $docsService->documents->batchUpdate($documentId, new \Google\Service\Docs\BatchUpdateDocumentRequest([
+                'requests' => $requests,
+            ]));
+
+            $pdfContent = $driveService->files->export($documentId, 'application/pdf', [
+                'alt' => 'media',
+            ]);
+
+            return $pdfContent->getBody()->getContents();
+        } finally {
+            // Always remove the temporary copy, even when the export fails.
+            $driveService->files->delete($documentId);
         }
-
-        // Execute the batch update.
-        $batchUpdateRequest = new \Google\Service\Docs\BatchUpdateDocumentRequest([
-            'requests' => $requests,
-        ]);
-        $docsService->documents->batchUpdate($documentId, $batchUpdateRequest);
-
-        // Export the updated document as PDF.
-        $pdfContent = $driveService->files->export($documentId, 'application/pdf', [
-            'alt' => 'media',
-        ]);
-
-        // Optionally, delete the temporary document copy.
-        $driveService->files->delete($documentId);
-
-        // Save the PDF file to storage.
-        $pdfPath = storage_path('app/public/doctorat-inscription.pdf');
-        file_put_contents($pdfPath, $pdfContent->getBody()->getContents());
-
-        // Return the PDF as a response for download.
-        return response()->download($pdfPath);
     }
+
     public function updateStatus(Request $request, $id)
 {
     $demand = DoctoratInscription::findOrFail($id);
