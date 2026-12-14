@@ -3,6 +3,7 @@
 
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
+use App\Http\Requests\InscriptionAnneeAnterieureRequest;
 use App\Models\InscAnneeAnterieure;
 use PDF;
 
@@ -13,22 +14,9 @@ class InscriptionAnneeAnterieureController extends Controller
         return view('inscription-annee-anterieure');
     }
 
-    public function generatePDF(Request $request)
+    public function generatePDF(InscriptionAnneeAnterieureRequest $request)
     {
-          // Validate input
-    $validatedData = $request->validate([
-        'etbl' => 'required',
-        'dateDM' => 'required|date',
-        'typ' => 'required',
-        'flr' => 'required',
-        'nrtDM' => 'required',
-        'aneINS' => 'required',
-        'mtf' => 'required',
-        'students' => 'required|array|min:1', // At least one student required
-        'students.*.apogee' => 'required',
-        'students.*.name' => 'required',
-        'statut'    => 'sometimes|string',
-    ]);
+    $validatedData = $request->validated();
      // Save to DB
      $record = InscAnneeAnterieure::create([
         'user_id' => auth()->id(),
@@ -43,9 +31,8 @@ class InscriptionAnneeAnterieureController extends Controller
         'raison_retard' => $validatedData['mtf'],
         'students' => $validatedData['students'],
         'nom_demande' => 'Demande d’inscription administrative à une annèe antèrieure',
-        'statut'            => $request->input('statut', 'En attente')
+        'statut'            => 'En attente'
     ]);
-    $data = $validatedData;
     // Generate PDF with A4 format
     $pdf = PDF::loadView('pdf.inscription-annee-anterieure-pdf', ['data' => $validatedData])
               ->setPaper('a4', 'portrait'); // Set A4 size
@@ -58,6 +45,7 @@ class InscriptionAnneeAnterieureController extends Controller
     public function showInscription($id)
     {
         $demande = InscAnneeAnterieure::findOrFail($id);
+        $this->authorizeOwner($demande);
     
     // Ensure students is always an array
     $students = is_string($demande->students) 
@@ -70,15 +58,23 @@ class InscriptionAnneeAnterieureController extends Controller
     ]);
         
     }
-    public function update(Request $request, $id)
+    public function update(InscriptionAnneeAnterieureRequest $request, $id)
 {
     $record = InscAnneeAnterieure::findOrFail($id);
-    
-    // Update record first
+    $this->authorizeOwner($record);
+
+    $validatedData = $request->validated();
+
+    // Update record first (only etablissement and date used to be saved).
     $record->update([
-        'etablissement' => $request->input('etbl', $record->etablissement),
-        'date_demande' => $request->input('dateDM', $record->date_demande),
-        // ... other fields
+        'etablissement' => $validatedData['etbl'],
+        'date_demande' => $validatedData['dateDM'],
+        'cycle' => $validatedData['typ'],
+        'filiere' => $validatedData['flr'],
+        'nature_demande' => $validatedData['nrtDM'],
+        'annee_inscription' => $validatedData['aneINS'],
+        'raison_retard' => $validatedData['mtf'],
+        'students' => $validatedData['students'],
     ]);
     
     // Prepare complete data for PDF
@@ -102,7 +98,8 @@ class InscriptionAnneeAnterieureController extends Controller
 public function updateStatus(Request $request, $id)
     {
         $demand = InscAnneeAnterieure::findOrFail($id);
-        $demand->statut = $request->input('status');
+        $validated = $request->validate(['status' => 'required|in:En attente,Traité,Rejeté']);
+        $demand->statut = $validated['status'];
         $demand->save();
 
         return redirect()->back()->with('success', 'Statut mis à jour avec succès.');

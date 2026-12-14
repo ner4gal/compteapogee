@@ -25,7 +25,7 @@ class CheckApogeeUser
             return $next($request);
         }
     
-        if ($user && strtolower(trim($user->email)) === 'karim.elalkaoui1@uit.ac.ma') {
+        if ($user && $user->isAdmin()) {
             return $next($request);
         }
     

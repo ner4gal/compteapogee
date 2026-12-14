@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ApogeeUser;
 use Illuminate\Http\Request;
+use App\Http\Requests\ApogeeAccountRequest;
 use PDF;
 
 class ApogeeUserController extends Controller
@@ -61,6 +62,9 @@ class ApogeeUserController extends Controller
     }
     public function update(Request $request, $id)
 {
+    $user = ApogeeUser::findOrFail($id);
+    $this->authorizeOwner($user);
+
     $validated = $request->validate([
         'etablissement' => 'required|string|max:255',
         'nom_prenom' => 'required|string|max:255',
@@ -78,7 +82,6 @@ class ApogeeUserController extends Controller
         'responsable_apogee_access' => 'nullable|string|in:T,A',
     ]);
 
-    $user = ApogeeUser::findOrFail($id);
     $user->fill($validated);
     $user->save();
 
@@ -88,35 +91,14 @@ class ApogeeUserController extends Controller
 public function show($id)
 {
     $user = ApogeeUser::findOrFail($id);
+    $this->authorizeOwner($user);
     $apogeeUser = ApogeeUser::where('email', auth()->user()->email)->first();
 
     return view('apogee.show', compact('apogeeUser', 'user'));
 }
-public function generateModificationPDF(Request $request)
+public function generateModificationPDF(ApogeeAccountRequest $request)
 {
-   $validated = $request->validate([
-        'etbl' => 'required|string|max:255',
-        'dateDM' => 'required|date',
-        'nomPrenomUser' => 'required|string|max:255',
-        'userName' => 'required|string|max:255',
-        'fonction' => 'nullable|string|max:255',
-        'tele' => 'nullable|string|max:50',
-        'mac' => 'nullable|string|max:255',
-        'centre_gestion' => 'nullable|array',
-        'centre_traitement' => 'nullable|array',
-        'centre_inscription_pedagogique' => 'nullable|array',
-        'centre_incompatibilite' => 'nullable|array',
-        'p1' => 'nullable',
-        'p2' => 'nullable',
-        'p3' => 'nullable',
-        'p4' => 'nullable',
-        'p5' => 'nullable',
-        'p6' => 'nullable',
-        'p7' => 'nullable',
-        'p8'=> 'nullable',
-        'p9' => 'nullable|string|in:T,A',
-        'composante' => 'nullable|array',
-    ]);
+    $validated = $request->validated();
 
     $privilegesMap = [
         'p1' => 'Inscription Administrative',
@@ -200,31 +182,9 @@ public function showCreationForm()
     return view('apogee.creation-form', compact('apogeeUser', ));
 }
 
-public function generateDocument(Request $request)
+public function generateDocument(ApogeeAccountRequest $request)
 {
-    $validated = $request->validate([
-        'etbl' => 'required|string|max:255',
-        'dateDM' => 'required|date',
-        'nomPrenomUser' => 'required|string|max:255',
-        'userName' => 'required|string|max:255',
-        'fonction' => 'nullable|string|max:255',
-        'tele' => 'nullable|string|max:50',
-        'mac' => 'nullable|string|max:255',
-        'centre_gestion' => 'nullable|array',
-        'centre_traitement' => 'nullable|array',
-        'centre_inscription_pedagogique' => 'nullable|array',
-        'centre_incompatibilite' => 'nullable|array',
-        'p1' => 'nullable',
-        'p2' => 'nullable',
-        'p3' => 'nullable',
-        'p4' => 'nullable',
-        'p5' => 'nullable',
-        'p6' => 'nullable',
-        'p7' => 'nullable',
-        'p8'=> 'nullable',
-        'p9' => 'nullable|string|in:T,A',
-        'composante' => 'nullable|array',
-    ]);
+    $validated = $request->validated();
 
     $privilegesMap = [
         'p1' => 'Inscription Administrative',
@@ -296,10 +256,6 @@ public function generateDocument(Request $request)
 }
 public function destroy($id)
 {
-    if (auth()->user()->email !== 'karim.elalkaoui1@uit.ac.ma') {
-        abort(403, 'Non autorisé');
-    }
-
     $user = ApogeeUser::findOrFail($id);
     $user->delete();
 

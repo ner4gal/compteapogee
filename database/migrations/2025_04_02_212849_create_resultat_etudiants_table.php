@@ -43,6 +43,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('insc_annee_anterieures');
+        Schema::dropIfExists('resultat_etudiants');
     }
 };

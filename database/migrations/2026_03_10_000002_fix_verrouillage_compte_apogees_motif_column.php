@@ -33,14 +33,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (! Schema::hasTable('verrouillage_compte_apogees')) {
-            return;
-        }
-
-        if (Schema::hasColumn('verrouillage_compte_apogees', 'motif_verrouillage')) {
-            Schema::table('verrouillage_compte_apogees', function (Blueprint $table) {
-                $table->dropColumn('motif_verrouillage');
-            });
-        }
+        // Nothing to undo: on fresh databases motif_verrouillage comes from the create
+        // migration, so dropping it here would destroy the main column's data.
     }
 };

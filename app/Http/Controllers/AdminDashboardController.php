@@ -38,10 +38,6 @@ class AdminDashboardController extends Controller
         $annulationInscriptionDemands = AnnulationInscription::all();
         // Retrieve all SuppressionNoteEtudiant demands
         $suppressionNoteEtudiantDemands = SuppressionNoteEtudiant::all();
-        // Retrieve all AnnulationInscription demands
-        $annulationInscriptionDemands = AnnulationInscription::all();
-        // Retrieve all SuppressionNoteEtudiant demands
-        $suppressionNoteEtudiantDemands = SuppressionNoteEtudiant::all();
         // Retrieve all InsertionResultatModule demands 
         $insertionResultatModuleDemands = ResulataModule::all();
         $verrouillageCompteApogeeDemands = VerrouillageCompteApogee::all();
@@ -64,7 +60,14 @@ public function updateStatus(Request $request, $id)
 
     // Optional: Send email notification when status changes
     if (in_array($validated['status'], ['Accès accordé', 'Accès refusé'])) {
-        Mail::to($user->email)->send(new ApogeeStatusChanged($validated['status']));
+        try {
+            Mail::to($user->email)->send(new ApogeeStatusChanged($validated['status']));
+        } catch (\Throwable $e) {
+            // The status is already saved: report the mail failure instead of returning a 500.
+            report($e);
+
+            return back()->with('warning', "Statut mis à jour pour {$user->nom_prenom}, mais l'e-mail de notification n'a pas pu être envoyé.");
+        }
     }
 
     return back()->with('success', "Statut mis à jour pour {$user->nom_prenom}!");

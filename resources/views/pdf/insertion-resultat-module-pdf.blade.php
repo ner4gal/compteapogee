@@ -6,7 +6,9 @@
      <style>
         @page {
             size: A4;
-            margin: 0;
+            /* Space for the logos (top) and the address footer (bottom) of the background,
+               reserved on every page so long lists never run under them. */
+            margin: 40mm 20mm 28mm 20mm;
         }
 
         body {
@@ -18,9 +20,11 @@
         }
 
         .background {
+            /* Fixed elements are placed relative to the page content area: pull the
+               background back to the page edges. */
             position: fixed;
-            top: 0;
-            left: 0;
+            top: -40mm;
+            left: -20mm;
             width: 210mm;
             height: 297mm;
             z-index: -1;
@@ -28,8 +32,12 @@
 
         .content {
             position: relative;
-            padding: 35mm 20mm 20mm;
             z-index: 1;
+        }
+
+        /* Never split a table row across two pages. */
+        tr {
+            page-break-inside: avoid;
         }
 
         .top-ref {
@@ -141,18 +149,17 @@
         }
         
         .reference {
-            position: absolute;
-            top: 5mm;
-            left: 20mm;
+            position: fixed;
+            top: -35mm;
+            left: 0;
             z-index: 2;
         }
           .signature-container {
-            position: absolute;
-            bottom: 25mm;
-            left: 20mm;
-            right: 20mm;
-            width: calc(100% - 40mm);
-            z-index: 1;
+            /* In the flow after the content (it used to be pinned to the bottom of the page
+               and could cover the end of a long list); kept on one page. */
+            margin-top: 8mm;
+            width: 100%;
+            page-break-inside: avoid;
         }
     </style>
 </head>

@@ -17,6 +17,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Administrators
+    |--------------------------------------------------------------------------
+    |
+    | Comma-separated e-mail addresses allowed to use the admin dashboard and
+    | the /admin routes.
+    |
+    */
+
+    'admin_emails' => array_values(array_filter(array_map(
+        fn ($email) => strtolower(trim($email)),
+        explode(',', env('ADMIN_EMAILS', 'karim.elalkaoui1@uit.ac.ma'))
+    ))),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

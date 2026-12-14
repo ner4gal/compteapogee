@@ -3,37 +3,15 @@
 namespace App\Http\Controllers;
 use App\Models\ResultatEtudiant;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\ResultatEtudiantRequest;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class ResultatEtudiantController extends Controller
 {
-    public function store(Request $request)
+    public function store(ResultatEtudiantRequest $request)
     {
-        // Validate the form data
-        $request->validate([
-            'etbl' => 'required|string',
-            'dateDM' => 'required|date',
-            'NomPrenom' => 'required|string',
-            'NumApogee' => 'required|string',
-            'typ' => 'required|string',
-            'flr' => 'required|string',
-            'Semestre' => 'required|string',
-            'AnneeCon' => 'required|string',
-            'nrtDM' => 'required|string',
-            'raison' => 'required|string',
-            
-            // Validate each module input
-            'modules' => 'required|array|min:1',
-            'modules.*.M' => 'required|string', // Module name
-            'modules.*.S' => 'required|string', // Session
-            'modules.*.NI' => 'required|string', // Note Initiale (can be numeric if preferred)
-            'modules.*.NC' => 'required|string', // Note Corrigée
-            'statut'    => 'sometimes|string',
-        ]);
-
-        // Retrieve all data from the request
-        $data = $request->all();
+        // Only validated fields reach the database and the PDF.
+        $data = $request->validated();
             // Store the form submission
             $user = auth()->user();
             $nomDemande = "Demande d'insertion ou modification d'un résultat des années antérieures sur le système APOGEE (Par Étudiant)";
@@ -42,19 +20,19 @@ class ResultatEtudiantController extends Controller
         'user_id'         => $user->id,
         'user_email'      => $user->email,
         'user_name'       => $user->name,
-        'etablissement'   => $request->etbl,
-        'NomPrenom' => $request->NomPrenom,
-        'NumApogee' => $request->NumApogee,
-        'Semestre'        => $request->Semestre,
-        'date_demande'    => $request->dateDM,
-        'cycle'           => $request->typ,
-        'filiere'         => $request->flr,
-        'nature_demande'  => $request->nrtDM,
-        'annee_inscription'=> $request->AnneeCon,
-        'raison_retard'   => $request->raison,
-        'modules'        => $request->modules,
+        'etablissement'   => $data['etbl'],
+        'NomPrenom' => $data['NomPrenom'],
+        'NumApogee' => $data['NumApogee'],
+        'Semestre'        => $data['Semestre'],
+        'date_demande'    => $data['dateDM'],
+        'cycle'           => $data['typ'],
+        'filiere'         => $data['flr'],
+        'nature_demande'  => $data['nrtDM'],
+        'annee_inscription'=> $data['AnneeCon'],
+        'raison_retard'   => $data['raison'],
+        'modules'        => $data['modules'],
         'nom_demande'     => $nomDemande,  // Override the default with the dynamic value.
-        'statut'            => $request->input('statut', 'En attente')
+        'statut'            => 'En attente'
     ]);
 
         // Generate the PDF using a Blade view located at resources/views/pdfs/resultat_etudiant.blade.php
@@ -66,6 +44,7 @@ class ResultatEtudiantController extends Controller
    public function show($id)
 {
     $demande = ResultatEtudiant::findOrFail($id);
+    $this->authorizeOwner($demande);
     $etablissements = [
         'Faculté des Langues des Lettres et des Arts',
         'Faculté des Sciences Humaines et Sociales',
@@ -81,32 +60,31 @@ class ResultatEtudiantController extends Controller
     ];
     return view('insertion-resultat-etudiant.show', compact('demande', 'etablissements'));
 }
-public function update(Request $request, $id)
+public function update(ResultatEtudiantRequest $request, $id)
 {
     // Get the authenticated user
     $user = auth()->user();
 
     // Find the existing record
     $resultat = ResultatEtudiant::findOrFail($id);
+    $this->authorizeOwner($resultat);
 
-    // Update the record without validation
+    // Validated by ResultatEtudiantRequest
     $resultat->update([
-        'user_id' => $user->id,
-        'user_email' => $user->email,
-        'user_name' => $user->name,
         'etablissement' => $request->etbl,
         'NomPrenom' => $request->NomPrenom,
         'NumApogee' => $request->NumApogee,
         'date_demande' => $request->dateDM,
         'cycle' => $request->typ,
         'filiere' => $request->flr,
-        'semestre' => $request->Semestre,
+        'Semestre' => $request->Semestre,
         'nature_demande' => $request->nrtDM,
         'annee_inscription' => $request->AnneeCon,
         'raison_retard' => $request->raison,
         'modules' => $request->modules,
         'nom_demande' => "Demande d'insertion ou modification d'un résultat des années antérieures sur le système APOGEE (Par Étudiant)",
-        'statut' => $request->input('statut', 'En attente'),
+        // An edited demand goes back to "En attente" for review.
+        'statut' => 'En attente',
     ]);
 
     // Prepare data for PDF

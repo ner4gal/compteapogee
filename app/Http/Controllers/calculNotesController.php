@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Http\Requests\CalculNotesRequest;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\DemandeCalculNotesAnterieure;
 
@@ -14,22 +15,9 @@ class calculNotesController extends Controller
         return view('calcul_note');
     }
 
-    public function store(Request $request)
+    public function store(CalculNotesRequest $request)
     {
-        // Validate the incoming request data.
-        $validatedData = $request->validate([
-            'etbl'           => 'required|string', // Institution from form select
-            'dateDM'         => 'required|date',   // Date of Request
-            'NomPrenomETD'   => 'required|string', // Name & Surname
-            'NumETD'         => 'required|string', // APOGEE Number
-            'cycle'          => 'required|string', // Cycle
-            'filiere'        => 'required|string', // Filière
-            'AnneeCon'       => 'required|string', // Academic Year (Année concernée)
-            'semesters'      => 'required|array|min:1',  // Semesters checkboxes
-            'semesters.*'    => 'required|string', // each semester must be a string
-            'mtf'       => 'required', // Reason for request
-            'statut'    => 'sometimes|string',
-        ]);
+        $validatedData = $request->validated();
 
         // Get the authenticated user
         $user = auth()->user();
@@ -46,9 +34,9 @@ class calculNotesController extends Controller
             'cycle'               => $validatedData['cycle'],
             'filiere'             => $validatedData['filiere'],
             'annee_universitaire' => $validatedData['AnneeCon'],
-            'semesters'           => json_encode($validatedData['semesters']), // array must be serialized
+            'semesters'           => $validatedData['semesters'], // the model's array cast serializes it
             'Raison'              => $validatedData['mtf'], // ← this is what was missing in your insert
-            'statut'              => $request->input('statut', 'En attente'),
+            'statut'              => 'En attente',
         ];
         
 
@@ -65,22 +53,13 @@ class calculNotesController extends Controller
     public function show($id)
 {
     $demand = DemandeCalculNotesAnterieure::findOrFail($id);
+    $this->authorizeOwner($demand);
     return view('calcul-notes.show', compact('demand'));
 }
-public function update(Request $request, $id)
+public function update(CalculNotesRequest $request, $id)
 {
-    $request->validate([
-        'etbl' => 'required',
-        'dateDM' => 'required|date',
-        'NomPrenomETD' => 'required',
-        'NumETD' => 'required',
-        'cycle' => 'required',
-        'filiere' => 'required',
-        'AnneeCon' => 'required',
-        'semesters' => 'required|array|min:1',
-    ]);
-
     $demand = DemandeCalculNotesAnterieure::findOrFail($id); // use your correct model
+    $this->authorizeOwner($demand);
 
     $demand->update([
         'etablissement' => $request->etbl,
@@ -89,18 +68,24 @@ public function update(Request $request, $id)
         'NumETD' => $request->NumETD,
         'cycle' => $request->cycle,
         'filiere' => $request->filiere,
-        'annee_inscription' => $request->AnneeCon,
+        'annee_universitaire' => $request->AnneeCon,
         'semesters' => $request->semesters,
     ]);
 
+    // The PDF view reads the form field names, not the model attributes.
+    $pdfData = $request->only(['etbl', 'dateDM', 'NomPrenomETD', 'NumETD', 'cycle', 'filiere', 'AnneeCon', 'semesters']);
+    $pdfData['mtf'] = $demand->Raison;
+    $pdfData['statut'] = $demand->statut;
+
     // PDF
-    $pdf = PDF::loadView('pdf.demande_calcul_notes_pdf', ['data' => $demand])->setPaper('a4', 'portrait');
+    $pdf = PDF::loadView('pdf.demande_calcul_notes_pdf', ['data' => $pdfData])->setPaper('a4', 'portrait');
     return $pdf->download('calcul_notes.pdf');
 }
 public function updateStatus(Request $request, $id)
     {
         $demand = DemandeCalculNotesAnterieure::findOrFail($id);
-        $demand->statut = $request->input('status');
+        $validated = $request->validate(['status' => 'required|in:En attente,Traité,Rejeté']);
+        $demand->statut = $validated['status'];
         $demand->save();
 
         return redirect()->back()->with('success', 'Statut mis à jour avec succès.');

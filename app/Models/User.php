@@ -25,6 +25,11 @@ class User extends Authenticatable
          'avatar',
     ];
 
+    public function isAdmin(): bool
+    {
+        return in_array(strtolower(trim($this->email)), config('app.admin_emails'), true);
+    }
+
     /**
      * The attributes that should be hidden for serialization.
      *
