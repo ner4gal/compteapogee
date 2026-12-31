@@ -2,6 +2,7 @@
   <label class="form-label" for="etablissement">Etablissement</label>
   <select class="form-select" id="etablissement" name="etablissement">
     <option value="Faculté des Langues des Lettres et des Arts">Faculté des Langues des Lettres et des Arts</option>
+       <option value="Faculté de Médecine, de Pharmacie et de Médecine Dentaire">Faculté de Médecine, de Pharmacie et de Médecine Dentaire</option>
     <option value="Faculté des Sciences Humaines et Sociales">Faculté des Sciences Humaines et Sociales</option>
     <option value="Faculté des Sciences">Faculté des Sciences</option>
     <option value="Faculté d'Economie et de Gestion">Faculté d'Economie et de Gestion</option>
