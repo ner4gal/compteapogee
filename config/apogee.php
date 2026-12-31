@@ -14,6 +14,7 @@ return [
 
     // code => établissement (the code is the value of "composante[]")
     'etablissements' => [
+        'FMPMD' => 'Faculté de Médecine, de Pharmacie et de Médecine Dentaire',
         'FLLA' => 'Faculté des Langues des Lettres et des Arts',
         'FSHS' => 'Faculté des Sciences Humaines et Sociales',
         'FS' => 'Faculté des Sciences',
