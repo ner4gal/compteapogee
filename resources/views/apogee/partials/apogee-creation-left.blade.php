@@ -1,6 +1,7 @@
 @php
   $etablissements = [
     'FLLA' => "Faculté des Langues des Lettres et des Arts",
+    'FMPMD' => "Faculté de Médecine, de Pharmacie et de Médecine Dentaire",
     'FSHS' => "Faculté des Sciences Humaines et Sociales",
     'FS' => "Faculté des Sciences",
     'FEG' => "Faculté d'Economie et de Gestion",
